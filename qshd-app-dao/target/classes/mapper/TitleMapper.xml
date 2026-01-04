@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.integral.dao.TitleDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.integral.entity.Title">
+		<id column="id" property="id" />
+		<result column="title" property="title"/>
+		<result column="minimum_integral" property="minimum"/>
+		<result column="maximum_integral" property="maximum"/>
+	</resultMap>
+
+</mapper>

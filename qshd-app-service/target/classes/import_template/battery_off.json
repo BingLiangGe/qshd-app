@@ -1,0 +1,4 @@
+[
+  {"cn":"电池条码", "en":"barCode", "required": true, "maxLength": 30},
+  {"cn":"丢失原因", "en":"reasons", "required": true, "maxLength": 32}
+]

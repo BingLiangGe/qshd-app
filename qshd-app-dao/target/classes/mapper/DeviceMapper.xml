@@ -1,0 +1,585 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.Device">
+        <id column="sno" property="sno"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="location_utime" property="locationUtime"/>
+        <result column="name" property="name"/>
+        <result column="mac" property="mac"/>
+        <result column="work_status" property="workStatus"/>
+        <result column="online_status" property="onlineStatus"/>
+        <result column="fault_status" property="faultStatus"/>
+        <result column="status" property="status"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="last_online_time" property="lastOnlineTime"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="launch_area_id" property="launchAreaId"/>
+        <result column="launch_area_name" property="launchAreaName"/>
+        <result column="product_id" property="productId"/>
+        <result column="product_name" property="productName"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="sys_user_id" property="sysUserId"/>
+        <result column="giz_did" property="gizDid"/>
+        <result column="giz_pass_code" property="gizPassCode"/>
+        <result column="owner_id" property="ownerId"/>
+
+        <result column="giz_ws_port" property="gizWsPort"/>
+        <result column="giz_wss_port" property="gizWssPort"/>
+        <result column="giz_host" property="gizHost"/>
+
+        <result column="wx_did" property="wxDid"/>
+        <result column="wx_ticket" property="wxTicket"/>
+        <result column="content_url" property="contentUrl"/>
+        <result column="group_id" property="groupId"/>
+
+        <result column="install_user_name" property="installUserName"/>
+        <result column="install_user_province" property="installUserProvince"/>
+        <result column="install_user_city" property="installUserCity"/>
+        <result column="install_user_area" property="installUserArea"/>
+        <result column="install_user_address" property="installUserAddress"/>
+        <result column="install_user_mobile" property="installUserMobile"/>
+
+        <result column="activate_status" property="activateStatus"/>
+        <result column="activated_time" property="activatedTime"/>
+        <result column="expiration_time" property="offlineTime"/>
+        <result column="origin" property="origin"/>
+        <result column="abnormal_times" property="abnormalTimes"/>
+        <result column="lock" property="lock"/>
+        <result column="type" property="type"/>
+
+        <result column="country" property="country"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+
+        <result column="doors" property="doors"/>
+        <result column="show_in_client" property="showInClient"/>
+        <result column="version" property="version"/>
+        <result column="hw_ver" property="hwVer"/>
+        <result column="pump_dev_ver" property="pumpDeviceVersion"/>
+        <result column="new_order" property="newOrder"/>
+        <result column="sim_iccid" property="simIccid"/>
+        <result column="fire_dev_ver" property="fireDeviceVer"/>
+        <result column="expiration_time" property="offlineTime"/>
+        <result column="borrow_bar_value" property="borrowBarValue"/>
+    </resultMap>
+
+    <resultMap id="DistanceResultMap" type="com.gizwits.lease.device.entity.dto.DeviceDistanceDto" extends="BaseResultMap">
+        <result column="distance" property="distance"/>
+        <result column="status" property="status"/>
+        <result column="countNum" property="countNum"/>
+    </resultMap>
+
+    <select id="getDiffSysUserId" resultType="int">
+		select DISTINCT sys_user_id from device
+		WHERE sys_user_id IS NOT NULL and is_deleted=0 and status !=6
+	</select>
+
+    <select id="getDiffOwnerId" resultType="int">
+        select DISTINCT owner_id from device
+        WHERE owner_id IS NOT NULL
+        and is_deleted =0
+        and status !=6
+    </select>
+
+    <select id="getProductId" resultType="int">
+      select distinct d.`product_id`
+      from device d
+      WHERE d.owner_id = #{sysUserId}
+      AND d.product_id IS NOT NULL and d.is_deleted=0 and d.status !=6
+
+    </select>
+
+    <select id="getProductIdAndKey" resultType="map">
+        select distinct d.`product_id`as productId,p.`gizwits_product_key` as productKey
+        from device d,product p
+        where d.`product_id` = p.`id`
+        AND d.product_id IS NOT NULL and d.is_deleted=0 and d.status !=6
+    </select>
+
+    <select id="getTotalBySysUserIdAndIsNotDeleted" resultType="int">
+        SELECT count(DISTINCT sno) FROM device
+        WHERE owner_id= #{sysUserId}
+        AND is_deleted = 0
+        and status != 6
+        <if test="productId != null">
+            AND product_id = #{productId}
+        </if>
+        and ctime <![CDATA[<]]> #{endTime}
+    </select>
+
+    <select id="findByMacAndProductKey" resultMap="BaseResultMap">
+        SELECT d.*
+        FROM device d,product p
+        WHERE d.product_id=p.id
+        AND d.mac=#{mac,jdbcType=VARCHAR }
+        AND p.gizwits_product_key=#{productKey,jdbcType=VARCHAR }
+        and p.is_deleted=0
+        and d.is_deleted=0
+    </select>
+
+    <select id="getNewCount" resultType="int">
+        SELECT COUNT(DISTINCT sno) FROM device
+        WHERE DATE_FORMAT(ctime,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+        AND is_deleted = 0
+        AND owner_id = #{sysUserId}
+        AND product_id = #{productId}
+        AND status !=6
+    </select>
+
+    <select id="getActiveCount" resultType="int">
+        SELECT COUNT(DISTINCT sno) FROM device
+        where is_deleted = 0
+        AND owner_id = #{sysUserId}
+        AND product_id = #{productId}
+        AND status !=6
+        AND (online_status = 1 or date(last_online_time) = date(#{date}))
+    </select>
+
+    <select id="getOrderedCount" resultType="int">
+        SELECT COUNT(DISTINCT d.`sno`) FROM device d,order_base o
+        WHERE o.`sno` = d.`sno`
+        AND DATE_FORMAT(o.`ctime`,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+        AND d.`owner_id` = #{sysUserId}
+        AND d.is_deleted=0
+        and d.status !=6
+        <if test="productId != null">
+            AND d.`product_id` = #{productId}
+        </if>
+    </select>
+
+    <select id="getAlarmCount" resultType="int">
+        SELECT COUNT(DISTINCT d.`sno`)
+        FROM device d,device_alarm a
+        WHERE d.`sno` = a.`sno`
+        AND a.`alarm_type` = 1
+        and d.is_deleted=0
+        and d.fault_status = 6
+        and a.status = 0
+        <if test="productId != null">
+            AND product_id = #{productId}
+        </if>
+        AND d.`owner_id` = #{sysUserId}
+    </select>
+
+    <select id="getWarnCount" resultType="int">
+        SELECT COUNT(DISTINCT d.`sno`)
+        FROM device d,device_alarm a
+        WHERE d.`sno` = a.`sno`
+        AND a.`alarm_type` = 2
+        and d.is_deleted=0
+        and d.fault_status = 6
+        and a.status = 0
+        <if test="productId != null">
+            AND d.`product_id` = #{productId}
+        </if>
+
+        AND d.`owner_id` = #{sysUserId}
+
+    </select>
+
+    <select id="getSnoByOpenid" resultType="string">
+        SELECT o.`sno` FROM `user` u,order_base o
+        WHERE o.`user_id` = u.`id`
+        AND o.`order_status` = #{status}
+        AND u.`openid` = #{openid}
+        ORDER BY o.`ctime` DESC LIMIT 0,1
+
+    </select>
+
+    <select id="getDeviceWithoutArea" resultType="Integer">
+        select COUNT(DISTINCT sno) from device where owner_id = #{ownerId}
+        and  launch_area_id is  null and is_deleted = 0 and status !=6
+        <if test="productId != null">
+            AND `product_id` = #{productId}
+        </if>
+
+    </select>
+
+    <select id="selectOnlineCount" resultType="java.lang.Integer">
+        SELECT COUNT(sno) FROM device
+        WHERE is_deleted = 0 AND status != 6
+        AND owner_id = #{sysUserId}
+        AND product_id = #{productId}
+        AND online_status = 1
+    </select>
+
+    <select id="selectActivatedCount" resultType="java.lang.Integer">
+        SELECT COUNT(sno) FROM device
+        WHERE is_deleted = 0 AND status != 6
+        AND owner_id = #{sysUserId}
+        AND product_id = #{productId}
+        AND activate_status = 2
+        <if test="startTime != null">
+            AND activated_time <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="endTime != null">
+            AND activated_time <![CDATA[ < ]]> #{endTime}
+        </if>
+    </select>
+
+    <select id="selectFaultCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT d.sno) FROM device d JOIN device_alarm a ON d.sno = a.sno
+        WHERE d.is_deleted = 0 AND d.status != 6
+        AND d.owner_id = #{sysUserId}
+        AND d.product_id = #{productId}
+        AND a.alarm_type = 1
+        AND a.ctime <![CDATA[ < ]]> #{endTime}
+        AND (
+          a.status = 0
+          OR
+          (a.status = 1 AND a.fixed_time IS NOT NULL AND a.fixed_time <![CDATA[ >= ]]> #{endTime})
+        )
+    </select>
+
+    <select id="selectAlertCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT d.sno) FROM device d JOIN device_alarm a ON d.sno = a.sno
+        WHERE d.is_deleted = 0 AND d.status != 6
+        AND d.owner_id = #{sysUserId}
+        AND d.product_id = #{productId}
+        AND a.alarm_type = 2
+        AND a.ctime <![CDATA[ < ]]> #{endTime}
+        AND (
+          a.status = 0
+          OR
+          (a.status = 1 AND a.fixed_time IS NOT NULL AND a.fixed_time <![CDATA[ >= ]]> #{endTime})
+        )
+    </select>
+
+    <select id="findProvinceAndCount" resultType="map">
+        SELECT province,COUNT(DISTINCT d.`sno`) AS count FROM device d
+        WHERE  d.`owner_id` = #{sysUserId}
+        and d.is_deleted =0
+        and d.status !=6
+        <if test="productId !=null">
+            AND d.product_id = #{productId}
+        </if>
+        GROUP BY province
+    </select>
+
+    <update id="updateActivateStatus">
+        UPDATE device SET activate_status = 2, activated_time = #{time} WHERE sno = #{sno} AND activate_status = 1
+    </update>
+
+    <select id="selectByPosition" resultMap="DistanceResultMap">
+        select
+        sno,mac,name,ctime,utime,work_status,online_status,fault_status,longitude,latitude,
+        ROUND(6378.138*2*ASIN(SQRT(POW(SIN((#{latitude}*PI()/180-d.latitude*PI()/180)/2),2)+COS(#{latitude}*PI()/180)*
+        COS(d.latitude*PI()/180)*POW(SIN((#{longitude}*PI()/180-d.longitude*PI()/180)/2),2)))*1000) AS distance
+        from device d where d.is_deleted = 0 and d.show_in_client = 1
+        <if test="type != null">
+            and d.type = #{type}
+        </if>
+        HAVING
+        distance <![CDATA[ <= ]]> #{radius}
+        ORDER BY
+        distance ASC
+        limit 0,100
+
+        <!--<if test="rectangle != null">
+            <![CDATA[ and d.longitude >= #{rectangle.x1} and d.longitude <= #{rectangle.x2}]]>
+            and
+            <![CDATA[d.latitude >= #{rectangle.y1} and d.latitude <= #{rectangle.y2}]]>
+        </if>-->
+    </select>
+
+
+
+    <resultMap id="DeviceExtCabinetDtoResultMap" type="com.gizwits.lease.device.entity.dto.DeviceExtCabinetDto">
+        <id column="sno" property="sno"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="name" property="name"/>
+        <result column="mac" property="mac"/>
+        <result column="work_status" property="workStatus"/>
+        <result column="online_status" property="onlineStatus"/>
+        <result column="fault_status" property="faultStatus"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="launch_area_id" property="launchAreaId"/>
+        <result column="product_id" property="productId"/>
+        <result column="agent_id" property="agent_id"/>
+        <result column="lose_Time" property="loseTime"/>
+
+        <result column="type" property="type"/>
+        <!-- 不能继承com.gizwits.lease.device.entity.Device.BaseResultMap，这应该是有问题的 -->
+        <result column="doors" property="doors" />
+        <result column="batterys" property="batterys" />
+        <result column="show_in_client" property="showInClient" javaType="java.lang.Boolean" />
+
+        <result column="province" property="province" />
+        <result column="city" property="city" />
+        <result column="area" property="area" />
+        <result column="address" property="address" />
+        <result column="sim_iccid" property="iccid" />
+        <result column="hw_ver" property="hwVer"/>
+        <result column="pump_dev_ver" property="pumpDeviceVersion"/>
+        <result column="fire_dev_ver" property="fireDeviceVer"/>
+        <result column="expiration_time" property="offlineTime"/>
+        <result column="borrow_bar_value" property="borrowBarValue"/>
+        <!--<result column="settlement_day" property="settlementDay"/>-->
+
+        <!--<result column="street" property="street"/>-->
+        <result column="exclusive" property="exclusive"/>
+        <result column="wifi_status" property="wifiStatus"/>
+    </resultMap>
+
+    <sql id="cabinetColumns">
+		d.sno, d.ctime, d.utime, d.name, d.mac, d.work_status, d.online_status, d.longitude, d.latitude, d.launch_area_id, d.fault_status,
+		d.type, d.product_id, d.doors, d.show_in_client, a.province, a.city, a.area, a.address,d.agent_id /*,d.settlement_day*/,d.version,
+		d.remarks,d.fire_dev_ver,d.sim_iccid,d.expiration_time,d.borrow_bar_value,d.hw_ver,d.pump_dev_ver,d.exclusive,d.wifi_status
+	</sql>
+
+    <sql id="listSql">
+        from device d
+        inner join device_launch_area a
+        on d.launch_area_id = a.id
+        where d.is_deleted = 0 and d.type = 1
+        <if test="query.snos != null and query.snos.size() > 0">
+            and d.sno in
+            <foreach collection="query.snos" separator="," open="(" close=")" item="item">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.keyword != null and query.keyword.length() > 0">
+            <if test="query.search == 'name'">
+                and d.name like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'mac'">
+                and d.mac like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'doors'">
+                and d.doors = #{query.keyword} <!-- 这里应该将doors字段冗余到device表 -->
+            </if>
+            <if test="query.search == 'lessThanBorrowBarValue'">
+                and d.borrow_bar_value  <![CDATA[ <= ]]>  #{query.keyword}
+            </if>
+            <if test="query.search == 'moreThanBorrowBarValue'">
+                and d.borrow_bar_value  <![CDATA[ >= ]]>  #{query.keyword}
+            </if>
+
+        </if>
+        <if test="query.status != null">
+            and online_status = #{query.status}
+        </if>
+        <if test="query.status == 2">
+            AND d.NAME not like  '%测试%'
+            AND d.NAME not like  '%未开通%'
+        </if>
+        <if test="query.province != null and query.province != ''">
+            and a.province = #{query.province}
+        </if>
+        <if test="query.city != null and query.city != ''">
+            and a.city = #{query.city}
+        </if>
+        <if test="query.area != null and query.area != ''">
+            and a.area = #{query.area}
+        </if>
+
+        <if test="query.agent_id != null and query.agent_id != ''">
+            and d.agent_id = #{query.agent_id}
+        </if>
+        <if test="query.search == 'version'">
+            and d.version like concat('%', #{query.keyword}, '%')
+        </if>
+        <if test="query.oneOrTwoVersion == 'two'">
+            and d.version like '%android%'
+        </if>
+        <if test="query.oneOrTwoVersion == 'one'">
+            and d.version not like '%android%'
+        </if>
+
+    </sql>
+
+    <select id="getCabinetList" resultMap="DeviceExtCabinetDtoResultMap"   >
+        select
+        <include refid="cabinetColumns"></include>
+        <include refid="listSql"></include>
+        order by d.ctime desc
+    </select>
+
+    <select id="getCabinet" resultMap="DeviceExtCabinetDtoResultMap">
+        select
+        <include refid="cabinetColumns"></include>
+        from device d
+        inner join device_launch_area a
+        on d.launch_area_id = a.id
+        where d.sno = #{sno} and d.is_deleted = 0
+    </select>
+
+    <update id="updateCity">
+        update device set
+        <if test="province != null">
+            province = #{province},
+        </if>
+        <if test="province == null">
+            province = null,
+        </if>
+        <if test="city != null">
+            city = #{city}
+        </if>
+        <if test="city == null">
+            city = null
+        </if>
+        where sno = #{sno}
+    </update>
+
+    <select id="selectBySnoAndIncludeDelete" resultMap="BaseResultMap">
+        SELECT * FROM device where sno = #{sno}
+    </select>
+    
+    <select id="getAgentCabinetList" resultMap="DeviceExtCabinetDtoResultMap">
+        select
+        <include refid="cabinetColumns"></include>
+        <include refid="listSql"></include>
+        order by d.ctime desc
+
+    </select>
+    <select id="getAllSite" resultType="java.lang.Integer">
+      select count(1) from device where
+      product_id = 37
+      and is_deleted = 0
+    </select>
+    <select id="getGeneralSite" resultType="java.lang.Integer">
+      select count(1) from device where
+      product_id = 37
+      and is_deleted = 0
+      AND RIGHT ( NAME, 2 )<![CDATA[ <> ]]> '测试'
+      AND RIGHT ( NAME, 1 )<![CDATA[ <> ]]>  '柜'
+      AND LEFT ( NAME, 3 )<![CDATA[ <> ]]>  '未开通'
+    </select>
+    <select id="getDeleteSite" resultType="java.lang.Integer">
+      select count(1) from device where
+      product_id = 37
+      and is_deleted = 1
+    </select>
+    <select id="getTotalBattery" resultType="java.lang.Integer">
+--       select count(1) from device where type = 2 and is_deleted = 0 ;
+        SELECT count(1) FROM  dms_battery WHERE is_cancellation = 1 and is_deleted = 0 and status not in (8,12,11) and length(bar_code) > 16 and utime <![CDATA[ >= ]]> #{dateStr}
+    </select>
+
+    <select id="getTotalBatteryList" resultMap="DistanceResultMap">
+        SELECT `status`,count(1) as countNum FROM  dms_battery WHERE is_cancellation = 1 and is_deleted = 0 and status not in (8,12,11) and length(bar_code) > 16 GROUP BY status
+    </select>
+
+    <select id="getNumberOfOnlineStations" resultType="java.lang.Integer">
+      select count(1) from device where
+      product_id = 37
+      and is_deleted = 0
+      AND RIGHT ( NAME, 2 )<![CDATA[ <> ]]> '测试'
+      AND RIGHT ( NAME, 1 )<![CDATA[ <> ]]>  '柜'
+      AND LEFT ( NAME, 3 )<![CDATA[ <> ]]>  '未开通'
+      and online_status = 1
+    </select>
+    <select id="getNumberOfOfflineStations" resultType="java.lang.Integer">
+      select count(1) from device where
+      product_id = 37
+      and is_deleted = 0
+      AND RIGHT ( NAME, 2 )<![CDATA[ <> ]]> '测试'
+      AND RIGHT ( NAME, 1 )<![CDATA[ <> ]]>  '柜'
+      AND LEFT ( NAME, 3 )<![CDATA[ <> ]]>  '未开通'
+      and online_status = 2
+    </select>
+    <select id="getCabinetDeviceByArea" resultMap="BaseResultMap">
+      SELECT * FROM device d WHERE
+      d.mac not in (SELECT dc.cabinet_mac FROM dms_user_bind_cabinet dc WHERE dc.is_deleted = 0
+        <if test="province != null and province != ''">
+            and dc.cabinet_province = #{province}
+        </if>
+        <if test="city != null and city != ''">
+            and dc.cabinet_city = #{city}
+        </if>
+        <if test="userId != null and userId != ''">
+            and dc.user_id != #{userId}
+        </if>
+        )
+      and d.is_deleted = 0 and d.type = 1
+        <if test="province != null and province != ''">
+          and d.province = #{province}
+      </if>
+        <if test="city != null and city != ''">
+          and d.city = #{city}
+      </if>
+    </select>
+    <select id="getCabinetDeviceInfo" resultMap="DeviceExtCabinetDtoResultMap">
+        SELECT
+        <include refid="cabinetColumns"></include>
+        FROM device d LEFT JOIN device_launch_area a ON d.launch_area_id=a.id WHERE d.mac=#{mac} and d.is_deleted=0
+    </select>
+    <sql id="limit_data">
+		limit #{begin},#{pagesize}
+	</sql>
+
+    <select id="getCabinetCityBySno" resultType="java.lang.String">
+        SELECT
+        a.city
+        FROM device d JOIN device_launch_area a ON d.launch_area_id=a.id WHERE d.sno=#{sno} and d.is_deleted=0
+    </select>
+
+    <select id="getNumberCabinet" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM
+        device d
+        WHERE d.type = 1 AND d.agent_id =#{agentId}
+        <if test="type != null and type != ''">
+            AND d.online_status = 1
+        </if>
+        AND d.is_deleted = 0
+    </select>
+
+    <sql id="sql_index">
+        <if test="merchantId != null and type.toString() == '1'.toString()">
+            AND agent_id = #{merchantId}
+        </if>
+        <if test="beginTime != null">
+            AND activated_time <![CDATA[ >= ]]> #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND activated_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+    </sql>
+
+    <select id="getCabinetGeographyData" resultType="com.gizwits.lease.dms.dto.CabinetGeographyPositionDto">
+        SELECT mac,name,online_status onlineStatus,doors,longitude lng,latitude lat FROM device WHERE type = 1 AND activate_status = 2
+        <include refid="sql_index"></include>
+        AND is_deleted = 0
+    </select>
+
+    <select id="getCabinetGeographyListData" resultType="com.gizwits.lease.dms.dto.BatteryPositionDto">
+        SELECT city,COUNT(1) batteryCount FROM device WHERE type = 1 AND activate_status = 2
+        <include refid="sql_index"></include>
+        AND is_deleted = 0
+        GROUP BY city
+        ORDER BY COUNT(1) desc
+    </select>
+
+    <select id="getActivateCabinetTotal" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM device WHERE type = 1 AND activate_status = 2
+        <include refid="sql_index"></include>
+        AND is_deleted = 0
+    </select>
+
+    <select id="latelyCabinet" resultType="com.gizwits.lease.device.entity.dto.LatelyDeviceDto">
+        select
+        d.sno,d.mac,d.name deviceName,d.longitude,d.latitude,d.exclusive,
+        ROUND(6378.138*2*ASIN(SQRT(POW(SIN((#{latitude}*PI()/180-d.latitude*PI()/180)/2),2)+COS(#{latitude}*PI()/180)*
+        COS(d.latitude*PI()/180)*POW(SIN((#{longitude}*PI()/180-d.longitude*PI()/180)/2),2)))*1000) AS distance
+        from device d where d.is_deleted = 0 and d.show_in_client = 1 and d.work_status = 4 and d.fault_status = 8 and d.sno != #{sno}
+        HAVING
+        distance <![CDATA[ <= ]]> 3000
+        ORDER BY
+        distance ASC
+        limit 0,20
+    </select>
+
+    <update id="updateExclusiveIsNull">
+        update device set exclusive = null
+        where sno = #{sno}
+    </update>
+
+</mapper>

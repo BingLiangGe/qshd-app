@@ -1,0 +1,4 @@
+[
+  {"cn":"用户id", "en":"userId", "required": true, "maxLength": 16},
+  {"cn":"发货单号", "en":"logisticsNumber", "required": true, "maxLength": 32}
+]

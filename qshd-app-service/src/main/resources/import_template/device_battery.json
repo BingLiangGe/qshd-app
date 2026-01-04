@@ -1,0 +1,4 @@
+[
+  {"cn":"Mac", "en":"mac", "required": true, "maxLength": 16},
+  {"cn":"电池条码", "en":"barCode", "required": true, "maxLength": 20}
+]

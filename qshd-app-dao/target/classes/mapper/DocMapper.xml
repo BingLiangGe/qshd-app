@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.doc.dao.DocDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.doc.entity.Doc">
+		<id column="Id" property="Id" />
+		<result column="title" property="title" />
+		<result column="doc_describe" property="docDescribe" />
+		<result column="doc_type" property="docType" />
+		<result column="receiver_id" property="receiverId" />
+		<result column="copy_give" property="copyGive" />
+		<result column="priority" property="priority" />
+		<result column="expected_time" property="expectedTime" />
+		<result column="status" property="status" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="reason" property="reason" />
+		<result column="opinion" property="opinion" />
+		<result column="evaluate" property="evaluate" />
+		<result column="close_status" property="closeStatus" />
+		<result column="receiver_name" property="receiverName" />
+		<result column="create_people_id" property="createPeopleId" />
+		<result column="create_people_name" property="createPeopleName" />
+		<result column="copy_give_name" property="copyGiveName" />
+		<result column="time_consum" property="timeConsum" />
+		<result column="is_look" property="isLook" />
+		<result column="department_id" property="departmentId" />
+		<result column="settling_time" property="settlingTime" />
+		<result column="proces_result" property="procesResult" />
+		<result column="solve_flag" property="solveFlag" />
+	</resultMap>
+
+</mapper>

@@ -1,0 +1,9 @@
+[
+  {"cn":"站点名称", "en":"name", "required": true, "maxLength": 20},
+  {"cn":"通讯模组MAC", "en":"mac", "required": true, "maxLength": 16},
+  {"cn":"所属行政区", "en":"governmentArea", "required": true},
+  {"cn":"详细地址", "en":"address", "required": true, "maxLength": 64},
+  {"cn":"经度", "en":"longitude", "required": true},
+  {"cn":"纬度", "en":"latitude", "required": true},
+  {"cn":"硬件版本", "en":"hwVer", "required": true}
+]

@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsBatteryMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsBattery">
+        <id column="sno" property="sno" />
+        <result column="bar_code" property="barCode" />
+        <result column="ctime" property="ctime" />
+        <result column="utime" property="utime" />
+        <result column="cabinet_mac" property="cabinetMac" />
+        <result column="cabinet_door" property="cabinetDoor" />
+        <result column="order_no" property="orderNo" />
+        <result column="status" property="status" />
+        <result column="online_status" property="status" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="user_id" property="userId" />
+        <result column="entry_time" property="entryTime" />
+        <result column="out_time" property="outTime" />
+        <result column="country" property="country" />
+        <result column="province" property="province" />
+        <result column="city" property="city" />
+        <result column="lose_time" property="loseTime" />
+        <result column="remark" property="remark" />
+        <result column="initial_time" property="initialTime"/>
+        <result column="first_service_time" property="firstServiceTime"/>
+        <result column="source" property="source"/>
+        <result column="reasons" property="reasons"/>
+        <result column="is_cancellation" property="isCancellation"/>
+        <result column="mac" property="mac"/>
+        <result column="mail_status" property="mailStatus"/>
+        <result column="mail_time" property="mailTime"/>
+        <result column="depot_id" property="depotId"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="batch" property="batch"/>
+        <result column="life" property="life"/>
+        <result column="battery_soh" property="batterySoh"/>
+        <result column="cycle_counter" property="cycleCounter"/>
+        <result column="bat_temp" property="batTemp"/>
+        <result column="battery_soc" property="batterySoc"/>
+        <result column="leaseholder_id" property="leaseholderId"/>
+        <result column="leaseholder_name" property="leaseholderName"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="initi_batch" property="initiBatch"/>
+
+    </resultMap>
+
+    <resultMap id="batteryDto" type="com.gizwits.lease.dms.dto.BatteryListDto">
+        <result column="bar_code" property="barCode" />
+        <result column="ctime" property="ctime" />
+        <result column="utime" property="utime" />
+        <result column="status" property="status" />
+        <result column="online_status" property="onLineStatus" />
+        <result column="user_id" property="userId" />
+        <result column="uname" property="userName" />
+        <result column="name" property="deviceName"/>
+        <result column="cabinet_mac" property="cabinetMac" />
+        <result column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="cabinet_door" property="cabinetDoor"/>
+        <result column="mac" property="mac"/>
+        <result column="is_cancellation" property="isCancellation"/>
+        <result column="reasons" property="reasons"/>
+        <result column="initial_time" property="initialTime"/>
+        <result column="cancellation_time" property="cancellationTime"/>
+        <result column="leaseholder_id" property="leaseholderId"/>
+        <result column="leaseholder_name" property="leaseholderName"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="batch" property="batch"/>
+        <result column="initi_batch" property="initiBatch"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="initi_batch" property="initiBatch"/>
+        <result column="operatorName" property="operatorName"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="leaseholder_name" property="leaseholderName"/>
+        <result column="leaseholder_id" property="leaseholderId"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="supplier_id" property="supplierId"/>
+    </resultMap>
+
+
+
+    <select id="getPageList" resultMap="batteryDto" parameterType="com.gizwits.lease.dms.device.dto.BatteryForQueryDto">
+        select
+        b.bar_code,
+        b.ctime,
+        b.utime,
+        b.status,
+        b.online_status,
+        b.user_id,
+        b.cabinet_mac,
+        b.order_no,
+        b.cabinet_door,
+        u.username as uname,
+        b.mac,
+        b.is_cancellation,
+        b.reasons,
+        b.initial_time,
+        b.cancellation_time,
+        b.initi_batch,
+        b.operator_name,
+        b.operator_id,
+        b.leaseholder_name,
+        b.leaseholder_id,
+        b.supplier_name,
+        b.supplier_id
+        from dms_battery b
+        left join  dms_user u on u.id=b.user_id
+        <include refid="pageListQuery"></include>
+        order by b.ctime DESC
+        <include refid="limit_data"></include>
+    </select>
+
+
+    <select id="getPageListSize" resultType="int" parameterType="com.gizwits.lease.dms.device.dto.BatteryForQueryDto">
+        select
+       count(*)
+        from dms_battery b
+        left join  dms_user u
+        on u.id=b.user_id
+        <include refid="pageListQuery"></include>
+        order by b.ctime DESC
+    </select>
+
+    <select id="findCodeByNull" resultMap="batteryDto" parameterType="com.gizwits.lease.dms.dto.BatteryListDto">
+        SELECT dr.id,dr.bar_code,d.name,dr.ctime
+        FROM dms_battery_life_record dr JOIN device d on d.sno = dr.cabinet_sno
+        WHERE dr.user_id = #{userId}
+        and life_status in (5,2) and dr.type in(1104,2105) and dr.bar_code is null or dr.bar_code = '' or dr.bar_code = 'null'
+--         and d.type = 2
+    </select>
+    <select id="getNotInOrderBattery" resultType="com.gizwits.lease.dms.device.entity.DmsBattery">
+
+       SELECT * FROM dms_battery WHERE status not in (3,8,9)
+      and bar_code not in (SELECT bar_sn FROM order_base WHERE	order_status = 4 AND bar_sn IS NOT NULL)
+      and bar_code not in (SELECT battery_bar_code FROM	order_ext_cabinet WHERE order_no IN (SELECT
+      order_no FROM order_base WHERE order_status = 4	AND bar_sn IS NULL))
+      and bar_code not in (SELECT bar_code FROM device_ext_battery WHERE sno in (SELECT battery_sno FROM
+      order_ext_cabinet WHERE order_no IN (SELECT	order_no FROM order_base WHERE order_status = 4
+      AND bar_sn IS NULL) and battery_bar_code = '')) and is_cancellation = 1 and HOUR( timediff( now(),utime) )>=15
+      ORDER BY utime DESC
+    </select>
+<!--and mac is not null-->
+
+    <sql id="pageListQuery">
+        <where>
+            <if test="userName != null">
+                and u.username like concat('%',#{userName},'%')
+            </if>
+
+            <if test="null !=status and status.size>0">
+                and b.status in
+                <foreach item="item" index="index" collection="status" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+
+            <if test="cabinetMac != null">
+                and b.cabinet_mac =  #{cabinetMac}
+            </if>
+            <if test="barCode != null">
+                and b.bar_code like concat('%',#{barCode},'%')
+            </if>
+
+            <if test="updateTime != null ">
+                and b.utime  <![CDATA[ <= ]]> #{updateTime }
+            </if>
+            <if test="startTime != null ">
+                and b.ctime <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="startTime != null  and endTime != null">
+                and b.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+
+            <if test="startUtimeTime != null ">
+                and b.utime <![CDATA[ >= ]]> #{startUtimeTime}
+            </if>
+            <if test="startUtimeTime != null  and endUtimeTime != null">
+                and b.utime  <![CDATA[ <= ]]> #{endUtimeTime}
+            </if>
+
+            <if test="startInitialTime != null ">
+                and b.initial_time <![CDATA[ >= ]]> #{startInitialTime}
+            </if>
+            <if test="startInitialTime != null  and endInitialTime != null">
+                and b.initial_time  <![CDATA[ <= ]]> #{endInitialTime }
+            </if>
+
+            <if test="isCancellation != null">
+                and b.is_Cancellation = #{isCancellation}
+            </if>
+            <if test="whole != null">
+                and b.ctime is not null
+            </if>
+            <if test="utimeWhole != null">
+                and b.utime is not null
+            </if>
+            <if test="initialWhole != null">
+                and b.initial_time is not null
+            </if>
+            <if test="isCancellation == null">
+                and b.is_Cancellation = 1
+            </if>
+            and  b.is_deleted = 0
+
+        </where>
+    </sql>
+
+    <sql id="limit_data">
+		limit #{begin},#{pageSize}
+
+	</sql>
+
+    <select id="getActiveTime" resultType="java.lang.Integer">
+        SELECT count(1) FROM  dms_battery db WHERE db.is_cancellation = 1 AND is_deleted = 0 AND status not in (8,12,11)
+        <include refid="sql_index"></include>
+        AND length(db.bar_code) > 16 AND db.utime <![CDATA[ >= ]]> #{startTime}
+    </select>
+
+    <sql id="sql_index">
+        <if test="merchantId != null and type.toString() == '0'.toString()">
+            AND db.supplier_id = #{merchantId}
+        </if>
+        <if test="city != null">
+            AND db.city LIKE  concat(#{city},'%')
+        </if>
+        <if test="province != null">
+            AND db.province LIKE concat(#{province},'%')
+        </if>
+        <if test="beginTime != null">
+            AND db.initial_time  <![CDATA[ >= ]]> #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND db.initial_time <![CDATA[ <= ]]> #{endTime}
+        </if>
+        <if test="null != ids and ids.size>0">
+            and db.depot_id in
+            <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </sql>
+
+    <select id="getCity" resultType="java.lang.String">
+        SELECT city FROM dms_battery WHERE city IS NOT NULL GROUP BY city
+    </select>
+
+    <select id="getBatteryGeographyData" resultType="com.gizwits.lease.dms.dto.PositionDto">
+        SELECT db.longitude lng,db.latitude lat FROM dms_battery db
+        WHERE db.is_cancellation = 1 AND db.status in (0,2,3,6,7,8)
+        <include refid="sql_index"></include>
+    </select>
+
+    <select id="getBatteryGeographyListData" resultType="com.gizwits.lease.dms.dto.BatteryPositionDto">
+        SELECT db.city,count(1) batteryCount FROM dms_battery db
+        WHERE db.is_cancellation = 1 AND db.status in (0,2,3,6,7,8)
+        <include refid="sql_index"></include>
+        GROUP BY db.city
+        ORDER BY count(1) desc
+    </select>
+
+    <select id="getProvinceBatteryGeographyListData" resultType="com.gizwits.lease.dms.dto.BatteryPositionDto">
+        SELECT db.province city,count(1) batteryCount FROM dms_battery db
+        WHERE db.is_cancellation = 1 AND db.status in (0,2,3,6,7,8)
+        <include refid="sql_index"></include>
+        GROUP BY db.province
+        ORDER BY count(1) desc
+    </select>
+
+    <select id="getFault" resultType="Integer">
+        select count(1) FROM dms_battery db WHERE db.status IN (5,7) AND is_deleted = 0 AND db.is_cancellation = 1
+        <include refid="sql_index"></include>
+    </select>
+
+    <select id="getDepreciation" resultType="com.gizwits.lease.dms.dto.DepreciationBatteryDto">
+        SELECT IFNULL( db.life - TIMESTAMPDIFF(MONTH,db.initial_time,NOW()) , IFNULL(db.life - TIMESTAMPDIFF(MONTH,db.first_service_time,NOW()),IFNULL(db.life - TIMESTAMPDIFF(MONTH,db.ctime,NOW()),null))) month,
+        count(1) number
+        FROM dms_battery db WHERE db.status in (0,2,3,6,7,8) AND db.is_cancellation = 1
+        <include refid="sql_index"></include>
+        GROUP BY month
+    </select>
+    <select id="battery14" resultType="com.gizwits.lease.dms.device.entity.DmsBattery">
+        SELECT * FROM dms_battery WHERE bar_code NOT REGEXP "4815|4818|4812|4820"
+    </select>
+
+</mapper>

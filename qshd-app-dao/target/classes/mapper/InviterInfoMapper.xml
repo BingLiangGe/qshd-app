@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.coupon.dao.InviterInfoDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.coupon.entity.InviterInfo">
+		<id column="id" property="id" />
+		<result column="inviter_id" property="inviterId" />
+		<result column="invitee_id" property="inviteeId" />
+		<result column="invitation_time" property="invitationTime" />
+		<result column="order_no" property="orderNo" />
+		<result column="pay_time" property="payTime" />
+		<result column="is_coupon" property="isCoupon" />
+		<result column="utime" property="utime" />
+		<result column="status" property="status" />
+		<result column="activity_id" property="activityId" />
+		<result column="return_amount" property="returnAmount" />
+		<result column="invalid_type" property="invalidType" />
+		<result column="rebate_number" property="rebateNumber" />
+	</resultMap>
+
+	<select id="getActityRebateMoney" resultType="java.math.BigDecimal">
+		SELECT SUM(return_amount) FROM inviter_info WHERE inviter_id = #{inviterId}  AND activity_id = #{activityId} AND is_coupon = 1
+	</select>
+
+	<select id="getInviterInfoORderByInvitationTime" resultMap="BaseResultMap">
+		SELECT id,inviter_id,invitee_id,invitation_time,order_no,pay_time,is_coupon,utime,status,activity_id,return_amount,invalid_type,rebate_number
+		 FROM inviter_info WHERE id in (
+		 SELECT MAX(id) FROM inviter_info WHERE inviter_id = #{inviterId}  AND activity_id = #{activityId} GROUP BY invitee_id
+		 )
+	</select>
+
+	<update id="setInvalidInfo">
+        UPDATE inviter_info SET is_coupon = 3, invalid_type = 8, utime = NOW()
+        WHERE inviter_id = #{inviterId} AND coupon_id = #{couponId} AND is_coupon in (2,4)
+    </update>
+
+	<select id="getInviterRebateMoney" resultType="java.math.BigDecimal">
+		SELECT SUM(return_amount) FROM inviter_info WHERE inviter_id = #{inviterId}  AND activity_id = #{activityId} AND rebate_number = #{rebateNumber} AND is_coupon = 1 AND extract_status = 0
+	</select>
+
+	<update id="updateEtractStatusAndExtractId" >
+		UPDATE inviter_info SET extract_id = #{extractId}, extract_status = 1, utime = NOW() WHERE inviter_id = #{inviterId}  AND activity_id = #{activityId} AND rebate_number = #{rebateNumber} AND is_coupon = 1 AND extract_status = 0
+	</update>
+
+</mapper>

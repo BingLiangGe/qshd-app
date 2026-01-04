@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.cabinet2ota.dao.OtaRuleDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.cabinet2.ota.entity.OtaRule">
+		<id column="id" property="id" />
+		<result column="ota_package_id" property="otaPackageId" />
+		<result column="sno" property="sno" />
+		<result column="status" property="status" />
+		<result column="city" property="city" />
+		<result column="cabinet_mac" property="cabinetMac" />
+		<result column="begin_time" property="beginTime" />
+		<result column="end_time" property="endTime" />
+		<result column="ctime" property="ctime" />
+		<result column="ctime" property="utime"/>
+		<result column="type" property="type"/>
+		<result column="is_deleted" property="isDeleted" />
+	</resultMap>
+
+</mapper>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.CabinetEnergyDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.CabinetEnergy">
+		<id column="id" property="id" />
+		<result column="sno" property="sno" />
+		<result column="mac" property="mac" />
+		<result column="electricity" property="electricity" />
+		<result column="dayuse" property="dayuse" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+	</resultMap>
+	<!-- 结果集返回dto -->
+	<resultMap id="BaseResultMapDto" type="com.gizwits.lease.device.entity.dto.CabinetEnergyDto">
+		<id column="id" property="id"/>
+		<result column="sno" property="sno" />
+		<result column="mac" property="mac" />
+		<result column="electricity" property="electricity" />
+		<result column="dayuse" property="dayuse" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="maxElectricity" property="maxElectricity"/>
+		<result column="monthTime" property="monthTime"/>
+		<result column="dayTime" property="dayTime"/>
+		<result column="sumDayuse" property="sumDayuse"/>
+	</resultMap>
+
+
+
+	<select id="getSvmDayuse" resultType="double">
+		SELECT
+		SUM(sce.`dayuse`)
+		FROM
+		device d
+		JOIN stat_cabinet_energy sce
+		ON d.`sno` = sce.`sno`
+		AND sce.ctime <![CDATA[ > ]]> #{startTime}
+		AND sce.`ctime` <![CDATA[ <= ]]> #{endTime}
+	</select>
+	
+	<select id="getMonthlyRecord" resultMap="BaseResultMapDto" parameterType="com.gizwits.lease.device.entity.dto.CabinetEnergyDto">
+		SELECT
+			sno,
+			DATE_FORMAT( ctime, '%Y-%c' ) as monthTime,
+			MAX(electricity) as maxElectricity,
+			SUM(dayuse) as sumDayuse
+		FROM
+			stat_cabinet_energy
+			where sno = #{sno}
+		GROUP BY
+			mac,
+			DATE_FORMAT( ctime, '%Y-%c' );
+	</select>
+
+
+    <select id="getDayRecord" resultMap="BaseResultMapDto" parameterType="com.gizwits.lease.device.entity.dto.CabinetEnergyDto">
+		SELECT
+		ctime,
+		electricity,
+		dayuse
+		FROM
+		stat_cabinet_energy
+		where  1=1
+		<if test="mac != null">
+			and mac = #{mac}
+		</if>
+		<if test="startTime != null">
+			and ctime <![CDATA[ > ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and ctime <![CDATA[ < ]]> #{endTime}
+		</if>
+		ORDER BY ctime desc
+    </select>
+</mapper>

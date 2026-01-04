@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.report.dao.DeviceHttpReportDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.report.entity.DeviceHttpReport">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="order_no" property="orderNo" />
+		<result column="cabinet_mac" property="cabinetMac" />
+		<result column="cabinet_doors" property="cabinetDoors" />
+		<result column="barcode" property="barcode" />
+		<result column="status" property="status" />
+		<result column="type" property="type" />
+	</resultMap>
+	<select id="getDaySignCount" resultType="java.lang.Integer">
+/*		select count(1)
+		from device_http_report
+		where
+		ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND);*/
+		SELECT
+		(SELECT count(distinct cabinet_mac,cabinet_doors) from device_http_report WHERE (barcode is null or barcode = 'null' ) and ctime  <![CDATA[ >= ]]>  str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime  <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND))
+		+
+		(select count(*)
+		from device_http_report
+		where
+		barcode is not null
+		and barcode != 'null'
+		and ctime  <![CDATA[ >= ]]>  str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime  <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND))
+		as countNb
+	</select>
+
+</mapper>

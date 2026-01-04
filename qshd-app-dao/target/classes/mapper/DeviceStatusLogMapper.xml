@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.gizwits.lease.device.dao.DeviceStatusLogMapper" >
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.dto.DeviceStatusLogDto" >
+		<id column="log_id" property="logId" jdbcType="INTEGER" />
+		<result column="product_id" property="productId" jdbcType="INTEGER" />
+		<result column="status_type" property="statusType" jdbcType="INTEGER" />
+		<result column="sno" property="sno" jdbcType="VARCHAR" />
+		<result column="mac" property="mac" jdbcType="VARCHAR" />
+		<result column="bar_code" property="barCode" jdbcType="VARCHAR" />
+		<result column="status_old" property="statusOld" jdbcType="INTEGER" />
+		<result column="status_new" property="statusNew" jdbcType="INTEGER" />
+		<result column="create_time" property="createTime" jdbcType="TIMESTAMP" />
+		<result column="remark" property="remark" jdbcType="VARCHAR" />
+	</resultMap>
+
+	<sql id="Base_Column_List">
+		log_id,product_id,status_type,sno,mac,bar_code,status_old,status_new,create_time,remark
+	</sql>
+
+	<insert id="insertDeviceStatusLog" parameterType="com.gizwits.lease.device.dto.DeviceStatusLogDto"  useGeneratedKeys="true" keyProperty="logId">
+		insert into device_status_log
+		<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="productId != null">  product_id, </if>
+			<if test="statusType != null">  status_type, </if>
+			<if test="sno != null and sno != ''">  sno, </if>
+			<if test="mac != null and mac != ''">  mac, </if>
+			<if test="barCode != null and barCode != ''">  bar_code, </if>
+			<if test="statusOld != null">  status_old, </if>
+			<if test="statusNew != null">  status_new, </if>
+			<if test="createTime != null">  create_time, </if>
+			<if test="remark != null and remark != ''">  remark, </if>
+		</trim>
+		VALUES
+		<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="productId != null"> #{productId,jdbcType=VARCHAR}, </if>
+			<if test="statusType != null"> #{statusType,jdbcType=VARCHAR}, </if>
+			<if test="sno != null and sno != ''"> #{sno,jdbcType=VARCHAR}, </if>
+			<if test="mac != null and mac != ''"> #{mac,jdbcType=VARCHAR}, </if>
+			<if test="barCode != null and barCode != ''"> #{barCode,jdbcType=VARCHAR}, </if>
+			<if test="statusOld != null"> #{statusOld,jdbcType=VARCHAR}, </if>
+			<if test="statusNew != null"> #{statusNew,jdbcType=VARCHAR}, </if>
+			<if test="createTime != null"> #{createTime,jdbcType=VARCHAR}, </if>
+			<if test="remark != null and remark != ''"> #{remark,jdbcType=VARCHAR}, </if>
+		</trim>
+	</insert>
+
+    <select id="selectDeviceStatusLogById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from device_status_log
+        where log_id = #{logId,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectDeviceStatusLogListByParams" parameterType="map" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from device_status_log
+        <where>
+
+			<if test="productId != null"> and product_id=#{productId} </if>
+			<if test="statusType != null"> and status_type=#{statusType} </if>
+			<if test="sno != null and sno != ''"> and sno=#{sno} </if>
+			<if test="mac != null and mac != ''"> and mac=#{mac} </if>
+			<if test="barCode != null and barCode != ''"> and bar_code=#{barCode} </if>
+			<if test="statusOld != null"> and status_old=#{statusOld} </if>
+			<if test="statusNew != null"> and status_new=#{statusNew} </if>
+			<if test="createTime != null"> and create_time=#{createTime} </if>
+			<if test="remark != null and remark != ''"> and remark=#{remark} </if>      
+        </where>
+    </select>
+
+    <update id="updateDeviceStatusLog" parameterType="com.gizwits.lease.device.dto.DeviceStatusLogDto" >
+        update device_status_log
+        <set>
+			<if test="productId != null"> product_id=#{productId}, </if>
+			<if test="statusType != null"> status_type=#{statusType}, </if>
+			<if test="sno != null and sno != ''"> sno=#{sno}, </if>
+			<if test="mac != null and mac != ''"> mac=#{mac}, </if>
+			<if test="barCode != null and barCode != ''"> bar_code=#{barCode}, </if>
+			<if test="statusOld != null"> status_old=#{statusOld}, </if>
+			<if test="statusNew != null"> status_new=#{statusNew}, </if>
+			<if test="createTime != null"> create_time=#{createTime}, </if>
+			<if test="remark != null and remark != ''"> remark=#{remark}, </if>
+        </set>
+        where log_id = #{logId,jdbcType=INTEGER}
+    </update>
+	<!--
+    <update id="updateDeviceStatusLogStateByIdList">
+        update device_status_log set state=#{state} where log_id in 
+        <foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+            #{item,jdbcType=INTEGER}   
+        </foreach>            
+    </update>	
+	-->
+
+	<!-- 控制显示不删除 是否显示(0:显示,1:删除) -->
+	<!--
+	<update id="deleteDeviceStatusLogById" parameterType="java.lang.Integer">
+		update device_status_log set =1 where log_id = #{logId,jdbcType=INTEGER}
+	</update>
+	<update id="deleteDeviceStatusLogByIdList">
+		update device_status_log set =1 where log_id in
+		<foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+			#{item,jdbcType=INTEGER}   
+		</foreach>            
+	</update>
+	-->
+
+	<delete id="deleteDeviceStatusLogById" parameterType="java.lang.Integer">
+		delete from device_status_log where log_id = #{logId,jdbcType=INTEGER}
+	</delete>
+	<delete id="deleteDeviceStatusLogByIdList">
+		delete from device_status_log where log_id in
+		<foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+			#{item,jdbcType=INTEGER}   
+		</foreach>            
+	</delete>
+
+    <select id="selectLastStatu" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from device_status_log
+        where sno = #{sno,jdbcType=VARCHAR}
+        ORDER BY create_time DESC
+        LIMIT 1
+    </select>
+
+
+
+    <select id="getTodayDeviceStatusOneByParmas" parameterType="map" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from device_status_log
+        <where>
+			DATE_FORMAT(create_time, '%Y-%m-%d') = DATE_FORMAT(now(), '%Y-%m-%d')
+			<if test="productId != null"> and product_id=#{productId} </if>
+			<if test="statusType != null"> and status_type=#{statusType} </if>
+			<if test="sno != null and sno != ''"> and sno=#{sno} </if>
+			<if test="mac != null and mac != ''"> and mac=#{mac} </if>
+			<if test="barCode != null and barCode != ''"> and bar_code=#{barCode} </if>
+			<if test="statusOld != null"> and status_old=#{statusOld} </if>
+			<if test="statusNew != null"> and status_new=#{statusNew} </if>
+			<if test="createTime != null"> and create_time=#{createTime} </if>
+			<if test="remark != null and remark != ''"> and remark=#{remark} </if>      
+        </where>
+        LIMIT 1
+    </select>    
+    
+
+    <select id="selectLastStatusLogList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List" />
+        FROM device_status_log AS a 
+        WHERE status_new IN 
+		<foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+			#{item,jdbcType=INTEGER}   
+		</foreach>  
+		AND create_time = ( SELECT max(b.create_time) FROM device_status_log AS b WHERE a.sno = b.sno ) 
+        GROUP BY sno
+    </select>
+    
+</mapper>

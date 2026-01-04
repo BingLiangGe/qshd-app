@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.wallet.dao.UserWalletUseRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.wallet.entity.UserWalletUseRecord">
+		<id column="id" property="id" />
+		<result column="trade_no" property="tradeNo"/>
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="wallet_type" property="walletType" />
+		<result column="wallet_name" property="walletName" />
+		<result column="fee" property="fee" />
+		<result column="balance" property="balance" />
+		<result column="operation_type" property="operationType" />
+		<result column="username" property="username" />
+		<result column="user_id" property="userId"/>
+	</resultMap>
+
+	<resultMap id="ListResultMap" type="com.gizwits.lease.wallet.dto.UserWalletUseRecordDto">
+		<result column="ctime" property="time" />
+		<result column="fee" property="fee" />
+		<result column="balance" property="balance" />
+		<result column="operation_type" property="operatorType" />
+	</resultMap>
+    
+    <resultMap id="ListResultMap1" type="com.gizwits.lease.wallet.dto.UserWalletUseRecordDto">
+		<id column="id" property="id" />
+        <result column="trade_no" property="tradeNo"/>
+        <result column="ctime" property="ctime"/>
+        <result column="user_id" property="userId"/>
+        <result column="city" property="city"/>
+        <result column="result_code" property="code"/>
+        <result column="remake" property="remake"/>
+    </resultMap>
+
+	<select id="listUserWalletUseRecord" resultMap="ListResultMap">
+		SELECT sum(fee)as fee,sum(balance) as balance ,
+		ctime,operation_type
+		FROM user_wallet_use_record
+		where user_id =#{userId}
+		<if test="operation_type != null">
+			and operation_type = #{operation_type}
+		</if>
+		group by trade_no, operation_type
+		order by ctime desc
+	</select>
+	<select id="refundList" resultMap="ListResultMap1" resultType="com.gizwits.lease.wallet.dto.UserWalletUseRecordDto">
+		SELECT id, trade_no,ctime,user_id,city,result_code,remake FROM user_wallet_use_record WHERE  wallet_type = 2 and operation_type = 3
+		<if test="tradeNo != null">
+			and trade_no = #{tradeNo}
+		</if>
+		<if test="userId != null">
+			and user_id = #{userId}
+		</if>
+		<if test="code != null and code != ''">
+			and result_code = #{code}
+		</if>
+		<if test="startTime != null">
+			and ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and ctime <![CDATA[ <= ]]> #{endTime }
+		</if>
+		order by ctime desc
+	</select>
+
+</mapper>

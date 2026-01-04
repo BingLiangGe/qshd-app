@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.company.dao.CompanyWalletUseRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.company.entity.CompanyWalletUseRecord">
+		<id column="id" property="id" />
+		<result column="trade_no" property="tradeNo" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="wallet_type" property="walletType" />
+		<result column="wallet_name" property="walletName" />
+		<result column="fee" property="fee" />
+		<result column="balance" property="balance" />
+		<result column="operation_type" property="operationType" />
+		<result column="username" property="username" />
+		<result column="user_id" property="userId" />
+		<result column="company_id" property="companyId" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="sys_utime" property="sysUtime" />
+	</resultMap>
+
+	<resultMap id="walletRecord" type="com.gizwits.lease.company.dto.CompanyWalletUserRecordListDto">
+        <id column="user_id" property="userID"/>
+        <result column="trade_no" property="tradeNo"/>
+		<result column="fee" property="money" />
+		<result column="ctime" property="ctime" />
+        <result column="sys_utime" property="sysUtime"/>
+		<result column="mobile" property="mobile"/>
+        <result column="nickname" property="nickName"/>
+        <result column="companyname" property="companyName"/>
+        <result column="sys_user_name" property="sysUserName"/>
+		<result column="operation_type" property="operationType"/>
+		<result column="discount_money" property="discountMoney"/>
+		<result column="company_name" property="companyName"/>
+	</resultMap>
+
+	<select id="companyWalletUserRecordListPage" resultMap="walletRecord" parameterType="com.gizwits.lease.company.dto.CompanyWalletUserRecordQueryDto">
+		select  u.nickname ,u.mobile,
+        c.trade_no,
+        c.username as companyname,
+        c.sys_user_name,
+        c.sys_utime,
+        c.user_id,
+		c.ctime,c.fee,
+		c.wallet_name,
+		c.wallet_type,
+		c.operation_type,
+		IFNULL(c.discount_money,0) discount_money
+		from company_wallet_use_record c
+		LEFT JOIN `user` u on u.id = c.user_id
+		<include refid="query"></include>
+		order by c.ctime desc
+		limit #{start},#{pagesize}
+	</select>
+
+	<select id="companyWalletUserRecordPage" resultMap="walletRecord" parameterType="com.gizwits.lease.company.dto.CompanyWalletUserRecordQueryDto">
+		SELECT
+		u.nickname,
+		u.mobile,
+		c.trade_no,
+		c.username AS companyname,
+		c.sys_user_name,
+		c.sys_utime,
+		c.user_id ,
+		c.ctime,
+		c.fee,
+		c.wallet_name,
+		c.wallet_type,
+		c.operation_type,
+		cpy.company_name,
+		IFNULL( c.discount_money, 0 ) discount_money
+		FROM
+		company_wallet_use_record c
+		JOIN company cpy ON c.company_id = cpy.id
+		LEFT JOIN `user` u ON u.id = c.user_id
+		<include refid="query"></include>
+		order by c.ctime desc
+		limit #{start},#{pagesize}
+	</select>
+
+	<sql id="query">
+		<where>
+			<if test="userID != null and userID != '' ">
+				and c.user_id = #{userID}
+			</if>
+            <if test="tradeNo != null and tradeNo != '' ">
+                and c.trade_no = #{tradeNo}
+            </if>
+			<if test="mobile != null and mobile != '' ">
+				and u.mobile like concat('%',#{mobile},'%')
+			</if>
+			<if test="nickName != null and nickName != '' ">
+				and u.nickName like concat('%',#{nickName},'%')
+			</if>
+			<if test="begin != null">
+				and c.ctime <![CDATA[ >= ]]> #{begin}
+			</if>
+			<if test="end != null">
+				and c.ctime  <![CDATA[ <= ]]> #{end }
+			</if>
+			<if test="payTypeIds != null and payTypeIds.size() > 0">
+				and c.operation_type IN
+				<foreach item="item" index="index" collection="payTypeIds" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+			<if test="companyId != null">
+				and c.company_id = #{companyId}
+			</if>
+			<if test="companyIds != null and companyIds.size() > 0">
+				and c.company_id IN
+				<foreach item="item" index="index" collection="companyIds" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+		</where>
+	</sql>
+
+	<select id="companyWalletUserRecordListCount" resultType="int"
+			parameterType="com.gizwits.lease.company.dto.CompanyWalletUserRecordQueryDto">
+		select count(c.id)
+		from company_wallet_use_record c
+        LEFT JOIN `user` u on u.id = c.user_id
+		<include refid="query"></include>
+	</select>
+
+
+</mapper>

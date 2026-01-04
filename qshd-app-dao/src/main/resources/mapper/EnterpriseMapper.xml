@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.electricvehicle.dao.EnterpriseDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.electricvehicle.entity.Enterprise">
+		<id column="id" property="id" />
+		<result column="name" property="name"/>
+	</resultMap>
+	<select id="selectByName" resultType="com.gizwits.lease.electricvehicle.entity.Enterprise">
+		select id,name FROM enterprise WHERE name = #{name} GROUP BY name
+	</select>
+	<select id="list" resultType="com.gizwits.lease.electricvehicle.entity.Enterprise">
+		select id,name FROM enterprise;
+	</select>
+
+</mapper>

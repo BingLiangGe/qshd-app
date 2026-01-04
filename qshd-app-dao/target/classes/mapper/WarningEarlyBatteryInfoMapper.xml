@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningEarlyBatteryInfoDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.warning.entity.WarningEarlyBatteryInfo">
+        <id column="id" property="id"/>
+        <result column="logid" property="logid"/>
+        <result column="sn" property="sn"/>
+        <result column="model" property="model"/>
+        <result column="cell_number" property="cellNumber"/>
+        <result column="chuanshu" property="chuanshu"/>
+        <result column="cus_number" property="cusNumber"/>
+        <result column="cus_fullname" property="cusFullname"/>
+        <result column="rated_cap" property="ratedCap"/>
+        <result column="added_cap" property="addedCap"/>
+        <result column="added_mwatt" property="addedMwatt"/>
+        <result column="remaining_life" property="remainingLife"/>
+        <result column="ts" property="ts"/>
+        <result column="cs" property="cs"/>
+        <result column="idx" property="idx"/>
+        <result column="data_version" property="dataVersion"/>
+        <result column="firmware_version" property="firmwareVersion"/>
+        <result column="bms_error_status" property="bmsErrorStatus"/>
+        <result column="pack_voltage" property="packVoltage"/>
+        <result column="pack_current" property="packCurrent"/>
+        <result column="soc" property="soc"/>
+        <result column="soh" property="soh"/>
+        <result column="remaining_capacity" property="remainingCapacity"/>
+        <result column="fully_charged_capacity" property="fullyChargedCapacity"/>
+        <result column="cycle_count" property="cycleCount"/>
+        <result column="cell_temp_1" property="cellTemp1"/>
+        <result column="cell_temp_2" property="cellTemp2"/>
+        <result column="cell_temp_diff" property="cellTempDiff"/>
+        <result column="mos_temp" property="mosTemp"/>
+        <result column="pre_dsg_temp" property="preDsgTemp"/>
+        <result column="cell_voltage_1" property="cellVoltage1"/>
+        <result column="cell_voltage_2" property="cellVoltage2"/>
+        <result column="cell_voltage_3" property="cellVoltage3"/>
+        <result column="cell_voltage_4" property="cellVoltage4"/>
+        <result column="cell_voltage_5" property="cellVoltage5"/>
+        <result column="cell_voltage_6" property="cellVoltage6"/>
+        <result column="cell_voltage_7" property="cellVoltage7"/>
+        <result column="cell_voltage_8" property="cellVoltage8"/>
+        <result column="cell_voltage_9" property="cellVoltage9"/>
+        <result column="cell_voltage_10" property="cellVoltage10"/>
+        <result column="cell_voltage_11" property="cellVoltage11"/>
+        <result column="cell_voltage_12" property="cellVoltage12"/>
+        <result column="cell_voltage_13" property="cellVoltage13"/>
+        <result column="cell_voltage_14" property="cellVoltage14"/>
+        <result column="cell_voltage_15" property="cellVoltage15"/>
+        <result column="cell_voltage_16" property="cellVoltage16"/>
+        <result column="cell_voltage_17" property="cellVoltage17"/>
+        <result column="cell_voltage_18" property="cellVoltage18"/>
+        <result column="cell_voltage_19" property="cellVoltage19"/>
+        <result column="cell_voltage_20" property="cellVoltage20"/>
+        <result column="cell_voltage_diff" property="cellVoltageDiff"/>
+        <result column="ocv_diff" property="ocvDiff"/>
+        <result column="maxinum_charge_current" property="maxinumChargeCurrent"/>
+        <result column="dis_charge_inf" property="disChargeInf"/>
+        <result column="max_dsg_current" property="maxDsgCurrent"/>
+        <result column="max_chg_current" property="maxChgCurrent"/>
+        <result column="max_cell_voltage" property="maxCellVoltage"/>
+        <result column="min_cell_voltage" property="minCellVoltage"/>
+        <result column="max_pack_temperature" property="maxPackTemperature"/>
+        <result column="min_pack_temperature" property="minPackTemperature"/>
+        <result column="total_charged_capacity" property="totalChargedCapacity"/>
+        <result column="dtm_idxx" property="dtmIdxx"/>
+        <result column="dtm_temperature" property="dtmTemperature"/>
+        <result column="dtm_light_level" property="dtmLightLevel"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="warning" property="warning"/>
+    </resultMap>
+
+</mapper>

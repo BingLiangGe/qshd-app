@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.pinkey.dao.CabinetPinKeyDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.pinkey.entity.CabinetPinKey">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+        <result column="utime" property="utime"/>
+		<result column="cabinet_mac" property="cabinetMac" />
+		<result column="pinkey" property="pinkey" />
+		<result column="status" property="status" />
+        <result column="user_id" property="userId"/>
+	</resultMap>
+
+</mapper>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningEarlyBatteryGizwitsInfoDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.warning.entity.WarningEarlyBatteryGizwitsInfo">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="sn" property="sn"/>
+        <result column="battery_soc" property="batterySoc"/>
+        <result column="battery_soh" property="batterySoh"/>
+        <result column="bat_temp" property="batTemp"/>
+        <result column="cycle_counter" property="cycleCounter"/>
+        <result column="pack_voltage" property="packVoltage"/>
+        <result column="battery_error" property="batteryError"/>
+        <result column="battery_alarm" property="batteryAlarm"/>
+    </resultMap>
+
+</mapper>

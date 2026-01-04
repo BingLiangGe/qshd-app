@@ -1,0 +1,7 @@
+[
+  {"cn":"系统单号", "en":"chargeOrderNo", "required": true, "maxLength": 32},
+  {"cn":"美团付款单号", "en":"tradeNo", "required": false, "maxLength": 32},
+  {"cn":"美团退款单号", "en":"mtRefundNo", "required": false, "maxLength": 32},
+  {"cn":"审批状态", "en":"applyStatus", "required": true, "maxLength": 15},
+  {"cn":"退款结果", "en":"reason", "required": true, "maxLength": 255 ,"minLength":0}
+]

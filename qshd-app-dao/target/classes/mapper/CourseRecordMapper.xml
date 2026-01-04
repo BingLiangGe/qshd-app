@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.course.dao.CourseRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.course.entity.CourseRecord">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="title" property="title" />
+		<result column="content" property="content" />
+		<result column="count" property="count" />
+		<result column="type" property="type" />
+		<result column="settled" property="settled" />
+		<result column="unsettled" property="unsettled" />
+		<result column="is_top" property="isTop" />
+		<result column="top_time" property="topTime" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="is_deleted" property="isDeleted" />
+	</resultMap>
+
+	<!--根据类型ID获取内容-->
+	<select id="getContentByQuestionId"  resultMap="BaseResultMap" >
+        select cr.*
+        from  question_record qr,course_record cr ,question_course_record qcr
+        where cr.id = qcr.course_record_id and qr.id = qcr.question_record_id and cr.is_deleted = 0 and qr.id = #{id}
+    </select>
+</mapper>

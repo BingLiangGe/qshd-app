@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.coupon.dao.CouponGiveRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.coupon.entity.CouponGiveRecord">
+		<id column="id" property="id" />
+		<result column="give_user_id" property="giveUserId" />
+		<result column="receiver_user_id" property="receiverUserId" />
+		<result column="coupon_key" property="couponKey" />
+		<result column="ctime" property="ctime" />
+		<result column="free" property="free" />
+		<result column="unit" property="unit" />
+	</resultMap>
+
+</mapper>

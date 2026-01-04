@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceExtBatteryDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.DeviceExtBattery">
+        <id column="sno" property="sno"/>
+        <result column="bar_code" property="barCode"/>
+        <result column="cabinet_sno" property="cabinetSno"/>
+        <result column="door_index" property="doorIndex"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <resultMap id="DeviceExtBatteryDtoResultMap" type="com.gizwits.lease.device.entity.dto.DeviceExtBatteryDto">
+        <id column="sno" property="sno"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="location_utime" property="locationUtime"/>
+        <result column="name" property="name"/>
+        <result column="mac" property="mac"/>
+        <result column="work_status" property="workStatus"/>
+        <result column="online_status" property="onlineStatus"/>
+        <result column="fault_status" property="faultStatus"/>
+        <result column="activate_status" property="activateStatus"/>
+        <result column="giz_did" property="gizDid"/>
+        <result column="longitude" property="longitude"/>
+        <result column="latitude" property="latitude"/>
+        <result column="launch_area_id" property="launchAreaId"/>
+        <result column="lose_time" property="loseTime"/>
+        <result column="type" property="type"/>
+        <!-- 不能继承com.gizwits.lease.device.entity.Device.BaseResultMap，这应该是有问题的 -->
+        <result column="power" property="power"/>
+        <result column="bar_code" property="barCode"/>
+
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="area" property="area"/>
+        <result column="address" property="address"/>
+
+        <result column="cabinet_sno" property="cabinetSno"/>
+        <result column="cabinet_name" property="cabinetName"/>
+    </resultMap>
+
+    <sql id="DtoColumns">
+		d.sno, d.ctime, d.utime, d.location_utime, d.name, d.mac, d.work_status, d.online_status,d.activate_status,d.longitude, d.latitude, d.launch_area_id, d.fault_status,
+		d.type, d.giz_did, b.bar_code, a.province, a.city, a.area, a.address,cd.sno as cabinet_sno,cd.name as cabinet_name,d.lose_time
+	</sql>
+
+    <sql id="sqlList">
+        from device d
+        left join device_ext_battery b
+        on d.sno = b.sno
+        left join device cd
+        on b.cabinet_sno = cd.sno
+        left join device_launch_area a
+        on d.launch_area_id = a.id
+        where d.is_deleted = 0 and d.type = 2
+        <if test="query.snos != null and query.snos.size() > 0">
+            and d.sno in
+            <foreach collection="query.snos" item="item" close=")" open="(" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.keyword != null and query.keyword.length() > 0">
+            <if test="query.search == 'barCode'">
+                and b.bar_code like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'mac'">
+                and d.mac like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'location' and query.longitude != null and query.latitude != null">
+                and d.longitude like concat(#{query.longitude}, '%')
+                and d.latitude like concat(#{query.latitude}, '%')
+            </if>
+        </if>
+        <if test="query.status != null">
+            and d.work_status = #{query.status}
+        </if>
+        <if test="query.onlineStatus != null">
+            and d.online_status = #{query.onlineStatus}
+        </if>
+        <if test="query.activateStatus != null">
+            and d.activate_status = #{query.activateStatus}
+        </if>
+    </sql>
+
+    <select id="list" resultMap="DeviceExtBatteryDtoResultMap">
+        select
+        <include refid="DtoColumns"></include>
+        <include refid="sqlList"></include>
+        order by d.ctime desc
+    </select>
+
+    <!-- 电池归到城市注释 -->
+    <!--<sql id="DtoColumns">
+		d.sno, d.ctime, d.utime, d.location_utime, d.name, d.mac, d.work_status, d.online_status,d.activate_status,d.longitude, d.latitude, d.launch_area_id, d.fault_status,
+		d.type, d.giz_did, b.bar_code, a.province, db.city, a.area, a.address,cd.sno as cabinet_sno,cd.name as cabinet_name,d.lose_time
+	</sql>-->
+
+    <!--<sql id="sqlList">
+        from device d
+        left join device_ext_battery b
+        on d.sno = b.sno
+        LEFT JOIN dms_battery db
+        ON b.bar_code = db.bar_code
+        WHERE d.is_deleted = 0 AND d.type = 2
+        <if test="query.snos != null and query.snos.size() > 0">
+            and d.sno in
+            <foreach collection="query.snos" item="item" close=")" open="(" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.keyword != null and query.keyword.length() > 0">
+            <if test="query.search == 'barCode'">
+                and b.bar_code like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'mac'">
+                and d.mac like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'location' and query.longitude != null and query.latitude != null">
+                and d.longitude like concat(#{query.longitude}, '%')
+                and d.latitude like concat(#{query.latitude}, '%')
+            </if>
+        </if>
+        <if test="query.status != null and query.status != ''">
+            and d.work_status = #{query.status}
+        </if>
+        <if test="query.onlineStatus != null and query.onlineStatus != ''">
+            and d.online_status = #{query.onlineStatus}
+        </if>
+        <if test="query.activateStatus != null and query.activateStatus != ''">
+            and d.activate_status = #{query.activateStatus}
+        </if>
+        <if test="query.city != null and query.city != ''">
+            and db.city = #{query.city}
+        </if>
+    </sql>-->
+
+    <!--<select id="list" resultMap="DeviceExtBatteryDtoResultMap">
+        select
+        d.sno, d.ctime, d.utime, d.location_utime, d.name, d.mac, d.work_status, d.online_status,d.activate_status,d.longitude, d.latitude, d.launch_area_id, d.fault_status,
+        d.type, d.giz_did, b.bar_code, db.city,d.lose_time
+        <include refid="sqlList"></include>
+        order by d.ctime desc
+    </select>-->
+
+    <select id="detail" resultMap="DeviceExtBatteryDtoResultMap">
+        select
+        <include refid="DtoColumns"></include>
+        from device d
+        inner join device_ext_battery b
+        on d.sno = b.sno
+        left join device cd
+        on b.cabinet_sno = cd.sno
+        left join device_launch_area a
+        on d.launch_area_id = a.id
+        where d.sno = #{sno} and d.is_deleted = 0 and d.type = 2
+    </select>
+
+    <select id="getByBarCode" resultMap="DeviceExtBatteryDtoResultMap">
+        select b.*, d.mac
+        from device_ext_battery b
+        left join device d on b.sno = d.sno
+        where b.is_deleted = 0
+        and b.bar_code = #{barCode}
+    </select>
+
+    <select id="getByBarCodeList" resultMap="DeviceExtBatteryDtoResultMap">
+        select b.*, d.mac
+        from device_ext_battery b
+        left join device d on b.sno = d.sno
+        where b.is_deleted = 0
+        and b.bar_code in
+        <foreach collection="barCodeList" item="barCode" open="(" separator="," close=")">
+          #{barCode}
+        </foreach>
+    </select>
+
+    <update id="setCabinetNull">
+        update device_ext_battery
+        set cabinet_sno = null
+        where sno in
+        <foreach collection="snoList" item="sno" open="(" separator="," close=")">
+          #{sno}
+        </foreach>
+    </update>
+
+    <update id="deleteSoft">
+		update device_ext_battery set utime = now(),is_deleted=1 where sno = #{sno}
+	</update>
+
+    <select id="selectBatterySnoByName" resultType="java.lang.String">
+		select b.sno from device d inner join device_ext_battery b on d.sno = b.cabinet_sno
+		where type = 1 and name like concat('%', #{name}, '%')
+		limit #{offset},#{limit}
+	</select>
+
+    <select id="getTotal" resultType="int">
+        SELECT count(DISTINCT b.bar_code) FROM device_ext_battery b
+        left join device d on b.sno = d.sno
+        WHERE d.sno is null
+        AND b.is_deleted = 0
+        and b.ctime <![CDATA[<]]> #{endTime}
+    </select>
+
+    <select id="getNewCount" resultType="int">
+        SELECT count(DISTINCT b.bar_code) FROM device_ext_battery b
+        left join device d on b.sno = d.sno
+        WHERE d.sno is null
+        AND b.is_deleted = 0
+        and DATE_FORMAT(b.ctime,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+    </select>
+
+    <select id="agentList" resultMap="DeviceExtBatteryDtoResultMap">
+        select
+        d.mac, b.bar_code barCode, d.online_status onlineStatus, d.activate_status activateStatus
+        from device d
+        left join device_ext_battery b on d.sno = b.sno
+        left join dms_battery db on db.bar_code = b.bar_code
+        left join dms_depot dd on dd.id = db.depot_id
+        where d.is_deleted = 0 and d.type = 2
+        <if test="query.snos != null and query.snos.size() > 0">
+            and d.sno in
+            <foreach collection="query.snos" item="item" close=")" open="(" separator=",">
+                #{item}
+            </foreach>
+        </if>
+        <if test="query.status != null">
+            and d.work_status = #{query.status}
+        </if>
+        <if test="query.onlineStatus != null">
+            and d.online_status = #{query.onlineStatus}
+        </if>
+        <if test="query.activateStatus != null">
+            and d.activate_status = #{query.activateStatus}
+        </if>
+        <if test="query.agentId != null">
+            and dd.ascription_id = #{query.agentId} and dd.attribution_type = 1
+        </if>
+        <if test="query.keyword != null and query.keyword.length() > 0">
+            <if test="query.search == 'barCode'">
+                and b.bar_code like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'mac'">
+                and d.mac like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.search == 'location' and query.longitude != null and query.latitude != null">
+                and d.longitude like concat(#{query.longitude}, '%')
+                and d.latitude like concat(#{query.latitude}, '%')
+            </if>
+        </if>
+        order by d.ctime desc
+    </select>
+
+</mapper>

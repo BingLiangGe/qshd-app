@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsSupplierMapper">
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsSupplier">
+        <id column="id" property="id" />
+        <result column="supplier_name" property="supplierName"/>
+        <result column="ctime" property="ctime"/>
+        <result column="user_name" property="userName"/>
+        <result column="moblie" property="moblie"/>
+        <result column="abbreviation" property="abbreviation"/>
+        <result column="type" property="type"/>
+
+    </resultMap>
+    <!--<select id="list" resultType="com.gizwits.lease.dms.device.entity.DmsSupplier">-->
+        <!--select * from dms_supplier;-->
+    <!--</select>-->
+
+
+</mapper>

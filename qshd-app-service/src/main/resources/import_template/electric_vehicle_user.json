@@ -1,0 +1,4 @@
+[
+  {"cn":"手机号码", "en":"mobile", "required": true, "maxLength": 16},
+  {"cn":"车架号", "en":"frameNumber", "required": true, "maxLength": 20}
+]

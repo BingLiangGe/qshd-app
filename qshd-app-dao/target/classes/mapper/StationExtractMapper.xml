@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.station.dao.StationExtractDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.station.entity.StationExtract">
+		<id column="id" property="id" />
+		<result column="name" property="name" />
+		<result column="bank_card_number" property="bankCardNumber" />
+		<result column="opening_bank" property="openingBank" />
+		<result column="pre_tax_extract_money" property="preTaxMoney" />
+		<result column="status" property="status" />
+		<result column="apply_time" property="applyTime" />
+		<result column="operation_time" property="operationTime" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="station_id" property="stationId" />
+		<result column="after_tax_extract_money" property="afterTaxMoney" />
+	</resultMap>
+
+	<select id="stationmasterExtractList" resultType="com.gizwits.lease.station.dto.StationmasterExtractDto" >
+		SELECT
+		se.name, se.bank_card_number bankCardNumber, se.opening_bank openingBank, se.pre_tax_money preTaxMoney,
+		se.after_tax_money afterTaxMoney, CASE se.status
+		WHEN 1 THEN '待处理'
+		WHEN 2 THEN '已处理'
+		END status, se.apply_time applyTime, sa.name activityName, se.rebate_number rebateNumber
+		FROM
+		station_extract se join stationmaster_activity sa on se.activity_id = sa.id AND se.station_id = #{stationId}
+		<where>
+			<if test="status != null and status != ''">
+				AND se.status = #{status}
+			</if>
+		</where>
+		ORDER BY se.ctime DESC
+	</select>
+
+	<select id="list" resultType="com.gizwits.lease.station.dto.StationExtractDto" >
+		SELECT
+		se.id,
+		se.name,
+		ifnull(scb.bank_card_number, se.bank_card_number) bankCardNumber,
+        ifnull(scb.opening_bank, se.opening_bank) openingBank,
+		se.pre_tax_money preTaxMoney,
+		se.after_tax_money afterTaxMoney,
+		CASE se.status
+		WHEN 1 THEN '未处理'
+		WHEN 2 THEN '已处理'
+		WHEN 3 THEN '已拒绝'
+		END status,
+		se.apply_time applyTime,
+		se.operation_time operationTime,
+		se.refuse_reason refuseReason,
+		su.card_no cardNo,
+		se.station_id stationId,
+		scb.province,
+		scb.city,
+		scb.sub_branch subBranch
+		FROM
+		station_extract se JOIN station_user su ON se.station_id = su.id LEFT JOIN stationmaster_card_bag scb ON su.id = scb.station_id and scb.is_deleted = 0
+		<where>
+			1=1
+			<if test="name != null and name != ''">
+				AND se.name like concat('%',#{name}, '%')
+			</if>
+			<if test="status != null ">
+				AND se.status = #{status}
+			</if>
+			<if test="stationId != null">
+				AND se.station_id = #{stationId}
+			</if>
+			<if test="mobile != null and mobile != ''">
+				AND su.mobile like concat('%',#{mobile}, '%')
+			</if>
+			<if test="beginTime != null">
+				AND se.apply_time <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="endTime != null">
+				AND se.apply_time <![CDATA[ <= ]]> #{endTime}
+			</if>
+		</where>
+		ORDER BY se.status,se.apply_time
+	</select>
+
+</mapper>

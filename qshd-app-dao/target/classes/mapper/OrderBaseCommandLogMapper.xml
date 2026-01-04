@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.order.dao.OrderBaseCommandLogDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.order.entity.OrderBaseCommandLog">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="order_type" property="orderType"/>
+        <result column="ctime" property="ctime"/>
+        <result column="cabinet_mac" property="cabinetMac"/>
+        <result column="cabinet_door" property="cabinetDoor"/>
+        <result column="bar_code" property="barCode"/>
+        <result column="type" property="type"/>
+        <result column="err_code" property="errCode"/>
+        <result column="message" property="message"/>
+        <result column="data_info" property="dataInfo"/>
+    </resultMap>
+
+    <select id="getOrderBaseCommand" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type LIKE '%上报%'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no =#{orderNo} AND order_type = '管理员丢失订单'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type = '管理员结束订单'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type = '管理员恢复订单'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type = 'PIN码借出电池'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type = 'PIN码归还电池'
+        UNION
+        SELECT order_no,order_type,ctime,cabinet_mac,cabinet_door,bar_code,type,err_code,message,cursn  FROM order_base_command_log
+        WHERE order_no = #{orderNo} AND order_type = '系统自动结束' order by ctime desc;
+    </select>
+
+</mapper>

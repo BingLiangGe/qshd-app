@@ -1,0 +1,454 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.user.dao.UserDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.user.entity.User">
+		<id column="id" property="id" />
+		<result column="username" property="username" />
+		<result column="mt_driver_id" property="mtDriverId" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="nickname" property="nickname" />
+		<result column="openid" property="openid" />
+		<result column="third_party" property="thirdParty" />
+		<result column="is_set_password" property="isSetPassword" />
+		<result column="password" property="password" />
+		<result column="mobile" property="mobile" />
+		<result column="email" property="email" />
+		<result column="gender" property="gender" />
+		<result column="avatar" property="avatar" />
+		<result column="birthday" property="birthday" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="address" property="address" />
+		<result column="remark" property="remark" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="status" property="status" />
+		<result column="move_in_black_time" property="moveInBlackTime" />
+		<result column="move_out_black_time" property="moveOutBlackTime" />
+		<result column="authorization_time" property="authorizationTime" />
+		<result column="alipay_unionid" property="alipayUnionid" />
+		<result column="sina_unionid" property="sinaUnionid" />
+		<result column="baidu_unionid" property="baiduUnionid" />
+		<result column="code" property="code" />
+		<result column="wx_id" property="wxId" />
+		<result column="tencent_unionid" property="tencentUnionid" />
+		<result column="tencent_nickname" property="tencentNickname" />
+		<result column="wx_nickname" property="wxNickname" />
+		<result column="info_state" property="infoState" />
+		<result column="last_login_time" property="lastLoginTime" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="company_id" property="companyId" />
+		<result column="company_name" property="companyName" />
+		<result column="card_no" property="cardNo" />
+		<result column="name" property="name" />
+		<result column="authentication_type" property="authenticationType" />
+		<result column="real_name_time" property="realNameTime" />
+		<result column="m_brand" property="mBrand" />
+		<result column="m_model" property="mModel" />
+		<result column="m_system_version" property="mSystemVersion" />
+		<result column="m_wx_version" property="mWxVersion" />
+		<result column="m_pixel_ratio" property="mPixelRatio" />
+		<result column="m_screen" property="mScreen" />
+		<result column="m_benchmark_level" property="mBenchmarkLevel" />
+		<result column="m_location_enabled" property="mLocationEnabled" />
+		<result column="m_location_authorized" property="mLocationAuthorized" />
+		<result column="history_integra" property="historyIntegra" />
+		<result column="available_integral" property="availableIntegral" />
+		<result column="lahei_integral" property="laheiIntegral" />
+		<result column="inviter_id" property="inviterId" />
+		<result column="getui_clientid" property="getuiClientid" />
+	</resultMap>
+
+	<resultMap id="cabinetBingUser" type="com.gizwits.lease.user.dto.UserForBindCabinet">
+		<id column="id" property="id"/>
+		<result column="valid_time" property="timePackageOrderValidDate"/>
+		<result column="nickname" property="nickname"/>
+		<result column="openid" property="openid"/>
+		<result column="mobile" property="mobile"/>
+		<result column="gender" property="gender"/>
+		<result column="avatar" property="avatar"/>
+		<result column="province" property="province"/>
+		<result column="city" property="city"/>
+		<result column="authorization_time" property="authorizationTime"/>
+	</resultMap>
+
+    <sql id="cloumns">
+        `id`,`username`,`ctime`,`utime`,`nickname`, `openid`,
+         `alipay_unionid`, `sina_unionid`, `baidu_unionid`,`third_party`,
+         `password`,`mobile`,`email`,`gender`,`avatar`,`birthday`,
+         `province`,`city`,`address`,`remark`,`sys_user_id`,`status`,
+         `move_in_black_time`,`move_out_black_time`,`authorization_time`,`sys_user_id`,
+         `m_brand`,`m_model`,`m_system_version`,`m_wx_version`,`m_pixel_ratio`,`m_screen`,
+         `m_benchmark_level`,`m_location_enabled`,`m_location_authorized`,history_integra,available_integral,mt_driver_id
+    </sql>
+
+    <sql id="cloumns_list">
+        u.id,u.username,u.ctime,u.utime,u.nickname, IFNULL(ext.openid,IFNULL(u.openid,IFNULL(u.alipay_unionid,IFNULL(u.sina_unionid,IFNULL(u.baidu_unionid,''))))) as openid,u.third_party,u.password,u.mobile,u.email,u.gender,u.avatar,u.birthday,u.province,u.city,u.address,u.remark,u.sys_user_id,u.status,u.move_in_black_time,u.move_out_black_time,u.authorization_time, IFNULL(ext.sys_user_id,u.sys_user_id)
+    </sql>
+
+
+    <select id="listPage" resultMap="BaseResultMap">
+        select <include refid="cloumns_list"></include>
+        from user u left join user_wx_ext ext on u.openid=ext.user_openid
+        left join user_agent ua on ua.user_id = u.id
+        <include refid="query"></include>
+
+        order by u.ctime DESC
+        limit #{begin},#{size}
+    </select>
+    <!--group by u.openid  -->
+    <!--AND ext.is_deleted = 0-->
+    <select id="getAgentUserlistPage" resultMap="BaseResultMap" parameterType="com.gizwits.lease.user.dto.UserForQueryDto">
+        select *
+       from user u
+        where u.id in
+        (select DISTINCT user_id from time_package_order where cabinet_sno in
+        (select sno from device where agent_id=#{agent_id} )
+        and is_deleted=0 and status=2 and valid_time>NOW() )
+        and u.is_deleted=0
+        <include refid="agentQuery"></include>
+          order by u.ctime DESC
+        limit #{begin},#{size}
+    </select>
+
+    <select id="getAllAgentUserlistSize" resultType="int" parameterType="com.gizwits.lease.user.dto.UserForQueryDto">
+        select count(*)
+        from user u
+        where u.id in
+        (select DISTINCT user_id from time_package_order where cabinet_sno in
+        (select sno from device where agent_id=#{agent_id})
+        and is_deleted=0 and status=2 and valid_time>NOW() )
+        and u.is_deleted=0
+        <include refid="agentQuery"></include>
+        order by u.ctime DESC ;
+
+    </select>
+
+
+    <sql id="agentQuery">
+
+            <if test="nickname != null and nickname != ''">
+                and u.nickname like concat('%',#{nickname},'%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and u.gender = #{gender}
+            </if>
+
+            <if test="hasMobile==1">
+                and u.mobile is not null
+            </if>
+            <if test="hasMobile==0">
+                and u.mobile is null
+            </if>
+
+            <if test="startTime != null ">
+                and u.ctime <![CDATA[ >= ]]> #{startTime}
+            </if>
+
+            <if test="endTime != null  and endTime != null">
+                and u.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+
+    </sql>
+
+
+
+
+    <select id="getBindCabinetUserList" resultMap="cabinetBingUser" parameterType="com.gizwits.lease.user.dto.UserForBindCabinetQueryDto">
+        select t.valid_time,u.id,u.avatar,u.nickname,u.openid,u.gender,u.mobile,u.province,u.city,u.ctime
+        from time_package_order t
+        right join user u
+        on t.user_id=u.id
+        where t.cabinet_sno=#{cabinetSno}
+        and t.status=2
+        group by t.user_id
+        limit #{begin},#{size}
+	</select>
+
+    <select id="getBindCabinetUserListSize" resultType="int" parameterType="java.lang.String">
+        select count(distinct t.user_id) as userCount
+        from time_package_order t
+        right join user u
+        on t.user_id=u.id
+        where t.cabinet_sno=#{cabinetSno}
+        and t.status=2
+
+	</select>
+
+    <select id="selectPageGMDS" resultMap="BaseResultMap">
+        select * from user u
+        <include refid="query"></include>
+        order by u.ctime DESC
+    </select>
+
+    <select id="findTotalSize" resultType="int">
+        select count(DISTINCT u.id) as cnt from user u left join user_wx_ext ext on u.openid=ext.user_openid
+        left join user_agent ua on ua.user_id = u.id
+        <include refid="query"></include>
+--         AND ext.is_deleted = 0
+    </select>
+
+    <select id="findTotalSizeGMDS" resultType="int">
+        select count(DISTINCT u.id) as cnt from user u
+        <include refid="query"></include>
+    </select>
+
+    <sql id="query">
+        <where>
+            u.is_deleted = 0
+            <if test="userId != null and userId != ''">
+                and u.id = #{userId}
+            </if>
+            <if test="nickname != null and nickname != ''">
+                and u.nickname like concat('%',#{nickname},'%')
+            </if>
+            <if test="gender != null and gender != ''">
+                and u.gender = #{gender}
+            </if>
+            <if test="userName != null and userName != ''">
+                and u.user_name like concat('%',#{userName},'%')
+            </if>
+            <if test="hasMobile==1">
+                and u.mobile is not null
+            </if>
+            <if test="hasMobile==0">
+                and u.mobile is null
+            </if>
+            <if test="mobile != null and mobile !='' ">
+                and u.mobile  like concat('%',#{mobile},'%')
+            </if>
+            <if test="startTime != null ">
+                and u.ctime <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="status != null ">
+                and u.status = #{status}
+            </if>
+            <if test="endTime != null  and endTime != null">
+                and u.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+            <if test="sysUserIds != null and sysUserIds.get(0) != null">
+                and u.sys_user_id IN
+                <foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="ids != null and ids.get(0) != null">
+                and u.id IN
+                <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="agent_id != null and agent_id != ''">
+                and ua.agent_id = #{agent_id}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="limit_data">
+        limit #{qr.begin},#{qr.size}
+
+    </sql>
+
+
+
+    <select id="findByUsername" resultMap="BaseResultMap" parameterType="java.lang.String">
+		SELECT <include refid="cloumns"></include>
+		FROM `user` where username=#{username}
+	</select>
+
+    <select id="findByOpenid" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT <include refid="cloumns"></include>
+        FROM `user` where  is_deleted =0 and openid=#{openid,jdbcType=VARCHAR}
+    </select>
+
+    <select id="findByUnionids" resultMap="BaseResultMap" >
+        SELECT <include refid="cloumns"></include>
+        FROM `user` ext
+        where ext.is_deleted =0
+        <if test="unionids != null and unionids.size() != 0">
+            and (
+                ext.id IN
+                <foreach item="item" index="index" collection="unionids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                or ext.openid IN
+                <foreach item="item" index="index" collection="unionids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                or ext.alipay_unionid IN
+                <foreach item="item" index="index" collection="unionids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                or ext.sina_unionid IN
+                <foreach item="item" index="index" collection="unionids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                or ext.baidu_unionid IN
+                <foreach item="item" index="index" collection="unionids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            )
+        </if>
+        <if test="sysUserIds != null and sysUserIds.size() != 0">
+            and ext.sys_user_id IN
+            <foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+    </select>
+
+    <select id="getDiffSysUserId" resultType="int">
+		select distinct sys_user_id from `user` where sys_user_id IS NOT NULL and is_deleted= 0;
+	</select>
+
+    <select id="findDiffProvince" resultType="string">
+		select distinct province from `user` where sys_user_id = #{sysUserId} and is_deleted=0;
+	</select>
+
+    <select id="findProvinceAndCount" resultType="map">
+		select replace(province, '省', '') AS province,COUNT(username) AS count from `user` where sys_user_id = #{sysUserId} and is_deleted=0
+		GROUP BY replace(province, '省', '')
+	</select>
+
+
+    <select id="getTrendDate" resultType="map">
+		select
+		( SELECT COUNT(username) FROM `user`
+		  WHERE sys_user_id=#{sysUserId} and is_deleted=0 and date(ctime) <![CDATA[<=]]> date(#{date})) as total,
+		( SELECT COUNT(username) FROM `user`
+		  WHERE DATE_FORMAT(ctime,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+		  AND sys_user_id=#{sysUserId}  and is_deleted=0) as new,
+		(  select count(DISTINCT u.id)
+           from user u
+           left join order_base o on u.id = o.user_id
+           where u.sys_user_id=#{sysUserId}  and u.is_deleted=0
+           and (DATE (u.utime) BETWEEN DATE (DATE_SUB(#{date},INTERVAL 7 DAY)) and DATE (#{date})
+           or DATE (o.ctime) BETWEEN DATE (DATE_SUB(#{date},INTERVAL 7 DAY)) and DATE (#{date}))) as active
+	</select>
+
+    <select id="getTotal" resultType="int">
+        SELECT COUNT(username) FROM `user`
+		  WHERE sys_user_id=#{sysUserId}  and is_deleted=0
+    </select>
+
+    <select id="getNewByDate" resultType="int">
+        SELECT COUNT(username) FROM `user`
+		  WHERE DATE_FORMAT(ctime,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+		  AND sys_user_id=#{sysUserId}  and is_deleted=0
+    </select>
+
+    <select id="getOrderedCount" resultType="int">
+        select count(DISTINCT u.id) from user u
+        inner join order_base o on o.user_id = u.id
+        where o.is_deleted = 0 and o.order_status in (4,5)
+        and u.sys_user_id=#{sysUserId} and u.is_deleted=0
+    </select>
+
+    <select id="getNewOrderedCount" resultType="int">
+        select count(tmp.user_id) from (
+        select u.id as user_id, min(o.ctime) as first_ordered_time from user u
+        inner join order_base o on o.user_id = u.id
+        where o.is_deleted = 0 and o.order_status in (4,5)
+        and u.sys_user_id=#{sysUserId} and u.is_deleted=0
+        group by u.id
+        having DATE_FORMAT(first_ordered_time,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+        ) tmp
+    </select>
+
+    <select id="getActive" resultType="int">
+           select count(DISTINCT u.id)
+           from user u
+           left join order_base o on u.id = o.user_id
+           where u.sys_user_id=#{sysUserId}  and u.is_deleted=0
+           and (DATE (u.utime) BETWEEN DATE (#{fromDate}) and DATE (#{toDate})
+           or DATE (o.ctime) BETWEEN DATE (#{fromDate}) and DATE (#{toDate}))
+    </select>
+
+    <select id="getSex" resultType="int">
+        SELECT COUNT(username) AS 'count' FROM `user`
+         WHERE sys_user_id=#{sysUserId}
+         AND gender = #{gender}  and is_deleted=0
+    </select>
+
+    <sql id="getTimesCondition">
+        <choose>
+            <when test="times1 != null and times2 != null">
+                HAVING COUNT(o.`order_no`) &gt;=#{times1} AND COUNT(o.`order_no`) &lt;=#{times2}
+            </when>
+            <when test="times1 != null and times2 == null">
+                HAVING COUNT(o.`order_no`) > #{times1}
+            </when>
+            <when test="times1 == null and times2 != null">
+                HAVING COUNT(o.`order_no`) &lt; #{times2}
+            </when>
+            <otherwise>
+                HAVING COUNT(o.`order_no`) &lt;0
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="getOrderTimes" resultType="java.util.Map">
+        SELECT u.id as userId, count(o.order_no) as orderTimes FROM `user` u
+        LEFT JOIN order_base o on o.`user_id` = u.`id`
+        AND DATE_FORMAT(o.`ctime`,'%Y-%m-%d') BETWEEN DATE_FORMAT(#{fromDate},'%Y-%m-%d') AND
+        DATE_FORMAT(#{toDate},'%Y-%m-%d')
+        AND (o.`order_status`= 4 OR o.`order_status`=5)
+        WHERE u.sys_user_id = #{sysUserId}  and u.is_deleted=0
+        GROUP BY u.id
+    </select>
+    <!--<select id="getBrokengroupUserList" resultType="com.gizwits.lease.user.entity.User">-->
+        <!--SELECT * FROM user WHERE id in (SELECT user_id FROM time_package_order WHERE valid_time <![CDATA[ < now()  ]]> and valid_time is NOT NULL GROUP BY user_id) and available_integral > 0-->
+    <!--</select>-->
+    <select id="getBrokengroupUserList" resultType="com.gizwits.lease.user.entity.User">
+        SELECT * FROM user WHERE id in (
+        SELECT user_id FROM time_package_order WHERE user_id in
+        (SELECT user_id FROM time_package_order  GROUP BY user_id ) and (valid_time <![CDATA[ < ]]> now() or (status = 2 or valid_time is null)
+        ) GROUP BY user_id ) and available_integral > 0 and id not in (SELECT user_id FROM time_package_order WHERE status = 2 and valid_time <![CDATA[ > ]]> now())
+
+
+--         WHERE status != 2
+
+    </select>
+
+    <update id="updateMobile">
+        update user set mobile=#{mobile} where id = #{id}
+    </update>
+    <update id="updateMobileApp">
+        update user set mobile=#{mobile},openid=#{openid} where id = #{id}
+    </update>
+
+    <select id="getUserIdByStatus" resultType="java.lang.Integer" >
+        SELECT id FROM user
+        WHERE status = 2 AND is_deleted = 0
+        <if test="userIds != null and userIds.size() != 0">
+          AND id IN
+          <foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">
+              #{item}
+          </foreach>
+        </if>
+    </select>
+    <select id="hasUserCount" resultType="java.lang.Integer">
+        SELECT SUM(total) as num FROM (
+            SELECT count(*) as total FROM `user` WHERE id=#{userIdorMobile} and DATE_FORMAT(`ctime`,'%Y-%m-%d')=#{ctime} and is_deleted=0
+            UNION
+            SELECT count(*) as total FROM `user` WHERE mobile=#{userIdorMobile} and DATE_FORMAT(`ctime`,'%Y-%m-%d')=#{ctime} and is_deleted=0
+        ) as b
+
+    </select>
+
+    <select id="getUserList" resultType="java.lang.Integer" >
+        select id from user where is_deleted = 0
+    </select>
+
+
+    <select id="getOldUser" resultType="java.lang.Integer" >
+        SELECT COUNT(s.num) FROM (SELECT COUNT(u.id) num FROM `user` u LEFT JOIN time_package_order t ON u.id=t.user_id WHERE u.is_deleted=0 AND t.order_no IS NOT NULL GROUP BY u.id) s
+    </select>
+
+    <select id="getNewUser" resultType="java.lang.Integer" >
+        SELECT COUNT(*) FROM `user` u LEFT JOIN time_package_order t ON u.id=t.user_id WHERE u.is_deleted=0 AND t.order_no IS NULL
+    </select>
+
+</mapper>

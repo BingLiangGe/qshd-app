@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.electricvehicle.dao.ElectricVehicleUserDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.electricvehicle.entity.ElectricVehicleUser">
+		<id column="id" property="id" />
+		<result column="electric_vehicle_id" property="electricVehicleId" />
+		<result column="user_id" property="userId" />
+		<result column="status" property="status" />
+		<result column="ctime" property="ctime" />
+		<result column="point_time" property="pointTime"/>
+		<result column="point_status" property="pointStatus"/>
+	</resultMap>
+
+
+	<resultMap id="BaseResultMapDto" type="com.gizwits.lease.electricvehicle.entity.dto.ElectricVehicleUserDto">
+		<id column="id" property="id" />
+		<result column="electric_vehicle_id" property="electricVehicleId" />
+		<result column="user_id" property="userId" />
+		<result column="status" property="status" />
+		<result column="ctime" property="ctime" />
+		<result column="point_time" property="pointTime"/>
+		<result column="point_status" property="pointStatus"/>
+		<result column="affiliated_enterprises" property="affiliatedEnterprises"/>
+		<result column="mobile" property="mobile"/>
+		<result column="username" property="username"/>
+		<result column="license_plate_number" property="licensePlateNumber"/>
+		<result column="utime" property="utime"/>
+		<result column="enterprise_id" property="enterpriseId"/>
+		<result column="frame_number" property="frameNumber"/>
+		<result column="license_plate_number" property="licensePlateNumber"/>
+	</resultMap>
+	<select id="pointList" resultType="com.gizwits.lease.electricvehicle.entity.dto.ElectricVehicleUserDto">
+		SELECT evu.id,evu.electric_vehicle_id,evu.user_id,evu.status,evu.ctime,evu.point_time,evu.point_status ,
+		ev.affiliated_enterprises,u.mobile,u.nickname as username
+		FROM electric_vehicle_user evu
+		LEFT JOIN `user` u on u.id = evu.user_id
+		LEFT JOIN electric_vehicle ev on ev.id = evu.electric_vehicle_id
+		WHERE evu.status = 0 and evu.point_time is null and PERIOD_DIFF( date_format( now( ) , '%Y%m' ) , date_format( evu.ctime, '%Y%m' ) ) =1
+	</select>
+	<select id="list" resultType="com.gizwits.lease.electricvehicle.entity.dto.ElectricVehicleUserDto">
+        SELECT evu.id,evu.electric_vehicle_id,evu.user_id,evu.status,evu.ctime,evu.point_time,evu.point_status ,
+        ev.affiliated_enterprises,u.mobile,u.nickname as username,ev.enterprise_id,ev.frame_number,
+        ev.license_plate_number,evu.utime,evu.old_user_id as oldUserId
+		FROM electric_vehicle ev
+		LEFT JOIN electric_vehicle_user evu on ev.id = evu.electric_vehicle_id and evu.`status` = 0
+		LEFT JOIN `user` u on u.id = evu.user_id
+-- 		and evu.point_status != 3
+		<where>
+			<if test="mobile != null">
+				and u.mobile  like concat('%',#{mobile},'%')
+			</if>
+			<if test="licensePlateNumber != null">
+				and ev.license_plate_number like concat('%',#{licensePlateNumber},'%')
+			</if>
+			<if test="nickname != null">
+				and u.nickname like concat('%',#{nickname},'%')
+			</if>
+			<if test="affiliatedEnterprises != null">
+				and ev.affiliated_enterprises like concat('%',#{affiliatedEnterprises},'%')
+			</if>
+			<if test="frameNumber != null">
+				and ev.frame_number like concat('%',#{frameNumber},'%')
+			</if>
+			<if test="startTime != null ">
+				and evu.ctime <![CDATA[ >= ]]> #{startTime}
+			</if>
+			<if test="startTime != null  and endTime != null">
+				and evu.ctime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+			<if test="enterpriseId != null">
+				and ev.enterprise_id = #{enterpriseId}
+			</if>
+			<if test="isTrue != null and isTrue != ''">
+				and evu.ctime <![CDATA[ <= ]]> NOW()
+                and evu.status = 0
+				/*PERIOD_DIFF( date_format( now( ) , '%Y%m' ) , date_format( evu.ctime, '%Y%m' ) ) =1 and evu.point_status != 3  and evu.status = 0 */
+			</if>
+		</where>
+		order by ev.utime,ev.id desc
+	</select>
+
+	<select id="list2" resultType="com.gizwits.lease.electricvehicle.entity.dto.ElectricVehicleUserDto">
+		SELECT evu.id,evu.electric_vehicle_id,evu.user_id,evu.status,evu.ctime,evu.point_time,evu.point_status ,
+		ev.affiliated_enterprises,u.mobile,u.nickname as username,ev.enterprise_id,ev.frame_number,
+		ev.license_plate_number,evu.utime,evu.old_user_id as oldUserId
+		FROM electric_vehicle ev
+		LEFT JOIN electric_vehicle_user evu on ev.id = evu.electric_vehicle_id and evu.`status` = 0
+		LEFT JOIN `user` u on u.id = evu.user_id
+		-- 		and evu.point_status != 3
+		<where>
+			<if test="mobile != null">
+				and u.mobile  like concat('%',#{mobile},'%')
+			</if>
+			<if test="licensePlateNumber != null">
+				and ev.license_plate_number like concat('%',#{licensePlateNumber},'%')
+			</if>
+			<if test="nickname != null">
+				and u.nickname like concat('%',#{nickname},'%')
+			</if>
+			<if test="affiliatedEnterprises != null">
+				and ev.affiliated_enterprises like concat('%',#{affiliatedEnterprises},'%')
+			</if>
+			<if test="frameNumber != null">
+				and ev.frame_number like concat('%',#{frameNumber},'%')
+			</if>
+			<if test="startTime != null ">
+				and evu.ctime <![CDATA[ >= ]]> #{startTime}
+			</if>
+			<if test="startTime != null  and endTime != null">
+				and evu.ctime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+			<if test="enterpriseId != null">
+				and ev.enterprise_id = #{enterpriseId}
+			</if>
+			<if test="isTrue != null and isTrue != ''">
+				and evu.ctime <![CDATA[ <= ]]> NOW()
+				and evu.status = 0
+				/*PERIOD_DIFF( date_format( now( ) , '%Y%m' ) , date_format( evu.ctime, '%Y%m' ) ) =1 and evu.point_status != 3  and evu.status = 0 */
+			</if>
+		</where>
+		order by ev.utime,ev.id desc
+	</select>
+
+
+	<select id="listByFrameNumber"
+			resultType="com.gizwits.lease.electricvehicle.entity.dto.ElectricVehicleUserDto">
+		SELECT
+		evu.id,evu.electric_vehicle_id,evu.user_id,evu.status,evu.ctime,evu.point_time,evu.point_status ,ev.affiliated_enterprises,u.mobile,u.nickname as username,ev.license_plate_number,evu.utime
+		FROM electric_vehicle_user evu
+		LEFT JOIN `user` u on u.id = evu.user_id
+		LEFT JOIN electric_vehicle ev on ev.id = evu.electric_vehicle_id
+		WHERE ev.frame_number = #{frameNumber}
+		<if test="mobile != null">
+			and u.mobile  like concat('%',#{mobile},'%')
+		</if>
+		<if test="nickname != null">
+			and u.nickname like concat('%',#{nickname},'%')
+		</if>
+		<if test="startTime != null ">
+			and evu.ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="startTime != null  and endTime != null">
+			and evu.ctime  <![CDATA[ <= ]]> #{endTime }
+		</if>
+		order by evu.ctime desc
+	</select>
+	<select id="fandElectricVehicleUser"
+			resultType="com.gizwits.lease.electricvehicle.entity.ElectricVehicleUser">
+		SELECT * FROM electric_vehicle_user WHERE point_time is not null and point_status != 0 ORDER BY electric_vehicle_id ASC, status asc
+	</select>
+</mapper>

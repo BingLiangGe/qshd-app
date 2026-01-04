@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.stat.dao.TimePackageOrderCardLossdataDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.packages.entity.TimePackageOrderCardLossdata">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="user_id" property="userId"/>
+        <result column="card_status" property="cardStatus"/>
+        <result column="valid_time" property="validTime"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="unit" property="unit"/>
+        <result column="num" property="num"/>
+        <result column="form_type" property="formType"/>
+        <result column="from_name" property="fromName"/>
+        <result column="card_pay_total" property="cardPayTotal"/>
+    </resultMap>
+
+</mapper>

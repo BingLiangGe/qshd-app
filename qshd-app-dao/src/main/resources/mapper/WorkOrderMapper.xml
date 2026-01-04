@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.work.dao.WorkOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.work.entity.WorkOrder">
+		<id column="id" property="id" />
+		<result column="status" property="status" />
+		<result column="mac" property="mac" />
+		<result column="launch_area_id" property="launchAreaId" />
+		<result column="launch_area_name" property="launchAreaName" />
+		<result column="type" property="type" />
+		<result column="user_id" property="userId" />
+		<result column="user_name" property="userName" />
+		<result column="user_mobile" property="userMobile" />
+		<result column="address" property="address" />
+		<result column="maintainer_id" property="maintainerId" />
+		<result column="maintainer_name" property="maintainerName" />
+		<result column="maintainer_mobile" property="maintainerMobile" />
+		<result column="description" property="description" />
+		<result column="user_description" property="userDescription" />
+		<result column="source" property="source" />
+		<result column="creator_id" property="creatorId" />
+		<result column="creator_name" property="creatorName" />
+		<result column="handler_id" property="handlerId" />
+		<result column="handler_name" property="handlerName" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="complete_time" property="completeTime" />
+		<result column="picture_url" property="pictureUrl" />
+		<result column="del" property="del" />
+		<result column="work_date" property="workDate" />
+		<result column="work_start_time" property="workStartTime" />
+		<result column="work_end_time" property="workEndTime" />
+	</resultMap>
+
+	<select id="selectAgentHandler" resultType="com.gizwits.lease.work.dto.WorkOrderHandlerDto">
+		select a.id, a.name, a.province,a.city,a.area,a.address,
+		u.id as accountId, ifnull(u.nick_name, u.username) as accountName
+		from agent a left join sys_user u on a.sys_account_id = u.id
+		where a.is_deleted = 0
+		and a.sys_account_id in
+		<foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		order by a.ctime desc
+	</select>
+
+	<select id="selectOperatorHandler" resultType="com.gizwits.lease.work.dto.WorkOrderHandlerDto">
+		select o.id, o.name, o.province,o.city,o.area,o.address,
+		u.id as accountId, ifnull(u.nick_name, u.username) as accountName
+		from operator o left join sys_user u on o.sys_account_id = u.id
+		where o.sys_account_id in
+		<foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		order by o.ctime desc
+	</select>
+
+	<select id="selectLaunchArea" resultType="com.gizwits.lease.work.dto.WorkOrderLaunchAreaDto">
+		select l.id, l.name, concat(l.province, l.city, l.area, l.address) as address, count(d.sno) as deviceCount
+		from device_launch_area l left join device d on l.id = d.launch_area_id
+		where l.is_deleted = 0
+		and l.sys_user_id in
+		<foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+			#{item}
+		</foreach>
+		group by l.id
+		order by l.ctime desc
+	</select>
+
+	<select id="selectMaintainer" resultType="com.gizwits.boot.sys.entity.SysUser">
+		select u.*
+		from sys_user u inner join sys_user_to_role ur on u.id = ur.user_id
+		where ur.role_id = #{roleId}
+		<if test="keyword != null and keyword !=''">
+			and u.nick_name like concat('%',#{keyword},'%')
+		</if>
+	</select>
+
+	<select id="appCount" resultType="com.gizwits.lease.work.dto.WorkOrderCountDto">
+		select count(id) as allCount,
+		count(status = 1 or null) as initCount,
+		count(status = 2 or null) as acceptCount,
+		count(status = 3 or null) as completeCount,
+		count(status = 4 or null) as closeCount
+		from work_order
+		where del = false and maintainer_id = #{maintainerId}
+	</select>
+
+</mapper>

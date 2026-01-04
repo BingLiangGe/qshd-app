@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.wallet.dao.UserWalletIgnoreDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.wallet.entity.UserWalletIgnore">
+		<id column="id" property="id" />
+		<result column="user_id" property="userId" />
+		<result column="money" property="money" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="utime" property="utime" />
+		<result column="is_deleted" property="isDeleted" />
+	</resultMap>
+
+</mapper>

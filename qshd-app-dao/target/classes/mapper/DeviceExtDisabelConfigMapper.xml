@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceExtDisabelConfigDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.DeviceExtDisabelConfig">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="bar_code" property="barCode" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="is_disable" property="isDisable" />
+		<result column="reason" property="reason" />
+		<result column="city" property="city" />
+		<result column="area" property="area" />
+	</resultMap>
+    <select id="getList" resultType="com.gizwits.lease.device.entity.DeviceExtDisabelConfig">
+		select *
+		from device_ext_disabel_config
+		<include refid="query"></include>
+		order by id desc
+		limit #{start},#{pagesize}
+	</select>
+	<select id="countNum" resultType="java.lang.Integer">
+		select count(*)
+		from device_ext_disabel_config
+		<include refid="query"></include>
+		order by id desc
+	</select>
+	<sql id="query">
+		<where>
+			is_deleted = 0
+			<if test="barCode != null and barCode != '' ">
+				and bar_code like concat('%',#{barCode},'%')
+			</if>
+		</where>
+	</sql>
+</mapper>

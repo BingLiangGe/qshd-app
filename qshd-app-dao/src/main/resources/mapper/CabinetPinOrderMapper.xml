@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.pinorder.dao.CabinetPinOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.pinorder.entity.CabinetPinOrder">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="remand_order_no" property="remandOrderNo"/>
+        <result column="ctime" property="ctime"/>
+		<result column="utime" property="utime"/>
+        <result column="cabinet_mac" property="cabinetMac"/>
+        <result column="cabinet_name" property="cabinetName"/>
+        <result column="pin_id" property="pinId"/>
+        <result column="pinkey" property="pinkey"/>
+		<result column="qrcode_type" property="qrCodeType"/>
+        <result column="pin_status" property="pinStatus"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_nickname" property="userNickname"/>
+        <result column="in_bar_sn" property="inBarSn"/>
+        <result column="out_bar_sn" property="outBarSn"/>
+        <result column="in_idx" property="inIdx"/>
+        <result column="out_idx" property="outIdx"/>
+        <result column="in_order_status" property="inOrderStatus"/>
+        <result column="out_order_status" property="outOrderStatus"/>
+        <result column="remark" property="remark"/>
+		<result column="is_online" property="isOnline"/>
+		<result column="bind_order_no" property="bindOrderNo"/>
+    </resultMap>
+
+	<resultMap id="pinListPageResultMap" type="com.gizwits.lease.pinorder.entity.dto.PinOrderListPageDto">
+		<result column="order_no" property="orderNo" />
+        <result column="remand_order_no" property="remandOrderNo"/>
+		<result column="ctime" property="cTime" />
+		<result column="utime" property="uTime"/>
+		<result column="cabinet_mac" property="cabinetMac" />
+		<result column="cabinet_name" property="cabinetName" />
+        <result column="pin_id" property="pinId"/>
+		<result column="pinkey" property="pinKey" />
+		<result column="pin_status" property="pinStatus" />
+		<result column="user_nickname" property="userNickName" />
+		<result column="in_bar_sn" property="inBarSn" />
+		<result column="out_bar_sn" property="outBarSn" />
+		<result column="in_order_status" property="inOrderStatus" />
+		<result column="out_order_status" property="outOrderStatus" />
+		<result column="user_id" property="userId"/>
+		<result column="is_online" property="online"/>
+		<result column="in_idx" property="inIdx"/>
+		<result column="out_idx" property="outIdx"/>
+		<result column="qrcode_type" property="qrCodeType"/>
+		<result column="bind_order_no" property="bindOrderNo"/>
+
+	</resultMap>
+
+	<select id="listPage" resultMap="pinListPageResultMap" parameterType="com.gizwits.lease.pinorder.entity.dto.PinOrderQueryDto">
+		select
+		po.order_no ,
+        po.remand_order_no ,
+		po.ctime ,
+		po.utime ,
+		po.cabinet_mac ,
+        po.pin_id ,
+		po.pinkey ,po.pin_status, po.user_nickname, po.user_id,
+		po.in_bar_sn ,
+		po.out_bar_sn ,
+		po.in_order_status,
+		po.out_order_status,
+		po.cabinet_name,
+        po.is_online,
+		po.in_idx,
+		po.out_idx,
+		po.qrcode_type,
+		po.bind_order_no
+		from cabinet_pin_order po
+		<include refid="query"></include>
+
+		order by po.ctime DESC
+		<include refid="limit_data"></include>
+	</select>
+
+	<select id="getPinkeyOrderTotalSize" resultType="Integer" parameterType="com.gizwits.lease.pinorder.entity.dto.PinOrderQueryDto">
+		select
+		count(*)
+		from cabinet_pin_order po
+		<include refid="query"></include>
+		order by po.ctime DESC
+	</select>
+
+	<sql id="query">
+		<where>
+
+			<if test="cabinetName != null and cabinetName != ''">
+				and  po.cabinet_name like concat('%',#{cabinetName},'%')
+			</if>
+			<if test="cabinetMac != null and cabinetMac != ''">
+				and po.cabinet_mac like concat('%',#{cabinetMac},'%')
+			</if>
+
+			<if test="userNickName != null and userNickName != ''">
+				and po.user_nickname like concat('%',#{userNickName},'%')
+			</if>
+
+			<if test="inBarSn != null and inBarSn != ''">
+				and po.in_bar_sn like concat('%',#{inBarSn},'%')
+			</if>
+
+			<if test="outBarSn != null and outBarSn != ''">
+				and po.out_bar_sn like concat('%',#{outBarSn},'%')
+			</if>
+
+			<if test="userId != null and userId != ''">
+				and po.user_id =  #{userId}
+			</if>
+
+			<if test="orderNo != null and orderNo != ''">
+				and po.order_no like concat('%', #{orderNo},'%')
+			</if>
+			<if test="beginTime != null ">
+				and po.ctime <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="beginTime != null  and endTime != null">
+				and po.ctime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+		</where>
+	</sql>
+
+	<sql id="limit_data">
+		limit #{begin},#{pagesize}
+
+	</sql>
+
+</mapper>

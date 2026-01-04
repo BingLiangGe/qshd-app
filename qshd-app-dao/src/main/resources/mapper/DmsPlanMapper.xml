@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsPlanMapper">
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsPlan">
+        <id column="id" property="id" />
+        <result column="plan_name" property="planName"/>
+        <result column="ctime" property="ctime"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="product_id" property="productId"/>
+        <result column="product_name" property="productName"/>
+        <result column="plan_num" property="planNum"/>
+        <result column="approval_num" property="approvalNum"/>
+        <result column="already_num" property="alreadyNum"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approver_name" property="approverName"/>
+        <result column="delivery_date" property="deliveryDate"/>
+        <result column="approver_date" property="approverDate"/>
+        <result column="price" property="price"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="depot_id" property="depotId"/>
+        <result column="life" property="life"/>
+        <result column="type" property="type"/>
+    </resultMap>
+
+    <resultMap id="BaseResultMapReturnDto" type="com.gizwits.lease.dms.device.dto.PlanReturnDto">
+        <id column="id" property="id" />
+        <result column="plan_name" property="planName"/>
+        <result column="ctime" property="ctime"/>
+        <result column="supplier_id" property="supplierId"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="product_id" property="productId"/>
+        <result column="product_name" property="productName"/>
+        <result column="plan_num" property="planNum"/>
+        <result column="approval_num" property="approvalNum"/>
+        <result column="already_num" property="alreadyNum"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approver_name" property="approverName"/>
+        <result column="delivery_date" property="deliveryDate"/>
+        <result column="approver_date" property="approverDate"/>
+        <result column="price" property="price"/>
+        <result column="total_price" property="totalPrice"/>
+    </resultMap>
+
+    <select id="list" resultMap="BaseResultMapReturnDto">
+        SELECT id,plan_name,ctime,supplier_id,supplier_name,user_id,user_name,product_id,product_name,plan_num,approval_num,
+        already_num,`status`,remarks,approver_id,approver_name,delivery_date,approver_date,price,total_price,life,`type` FROM dms_plan
+        <where>
+            <if test="planName != null">
+                and plan_name  like concat('%',#{planName},'%')
+            </if>
+            <if test="userName != null">
+                and user_name like concat('%',#{userName},'%')
+            </if>
+            <if test="supplierId != null">
+                and supplier_id = #{supplierId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="startTime != null ">
+                and ctime <![CDATA[ >= ]]> #{startTime}
+            </if>
+            <if test="startTime != null  and endTime != null">
+                and ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+            <if test="depoId != null">
+                and depot_id = #{depoId}
+            </if>
+
+        </where>
+        order by ctime desc
+
+    </select>
+
+
+</mapper>

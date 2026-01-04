@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceLaunchAreaDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.DeviceLaunchArea">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="name" property="name"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="area" property="area"/>
+        <result column="mobile" property="mobile"/>
+        <result column="address" property="address"/>
+        <result column="sys_user_id" property="sysUserId"/>
+        <result column="sys_user_name" property="sysUserName"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="person_in_charge" property="personInCharge"/>
+        <result column="person_in_charge_id" property="personInChargeId"/>
+        <result column="status" property="status"/>
+        <result column="is_deleted" property="isDelete"/>
+        <result column="owner_id" property="ownerId"/>
+    </resultMap>
+
+
+    <select id="findProvinceAndCount" resultType="map">
+        SELECT a.province,COUNT(DISTINCT d.`sno`) AS count FROM device d,device_launch_area a
+        WHERE d.`launch_area_id` = a.`id` AND d.`owner_id` = #{sysUserId}
+        and d.is_deleted =0
+        and d.status !=6
+        <if test="productId !=null">
+            AND d.product_id = #{productId}
+        </if>
+        GROUP BY a.province
+    </select>
+
+    <select id="listPageTotal" resultType="java.lang.Integer" parameterType="com.gizwits.lease.device.entity.dto.DeviceLaunchAreaQueryDto">
+        select count(id) from device_launch_area
+        <include refid="query"></include>
+    </select>
+
+    <select id="listPage" resultMap="BaseResultMap" parameterType="com.gizwits.lease.device.entity.dto.DeviceLaunchAreaQueryDto">
+        select * from device_launch_area
+        <include refid="query"></include>
+        ORDER BY utime DESC
+        limit #{begin},#{pagesize}
+    </select>
+
+    <sql id="query">
+        <where>
+            <if test="name != null">
+                and `NAME` like concat('%',#{name},'%')
+            </if>
+            <if test="accessableUserIds != null and accessableUserIds.size() > 0">
+                and
+                (
+                sys_user_id IN
+                <foreach item="item" index="index" collection="accessableUserIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                or owner_id IN
+                <foreach item="item" index="index" collection="accessableUserIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+                )
+            </if>
+            <if test="ids != null and ids.size()>0">
+                and id IN
+                <foreach collection="ids" item="item" index="index" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            and status = 1 and is_deleted = 0
+
+        </where>
+
+    </sql>
+
+</mapper>

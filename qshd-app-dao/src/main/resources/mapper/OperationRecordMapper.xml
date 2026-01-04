@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.OperationRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.OperationRecord">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="sno" property="sno" />
+		<result column="mac" property="mac" />
+		<result column="sysuserid" property="sysUserId" />
+		<result column="reason" property="reason" />
+		<result column="type" property="type" />
+		<result column="serial" property="serial"/>
+		<result column="name" property="name"/>
+		<result column="sys_user_name" property="userName"/>
+		<result column="bar_code" property="barCode"/>
+		<result column="user_id" property="userId"/>
+		<result column="dms_user_name" property="dmsUserName"/>
+	</resultMap>
+	<select id="listPage" resultMap="BaseResultMap" parameterType="com.gizwits.lease.device.entity.dto.OperationRecordDto">
+		select id,sno,mac,reason,type,ctime,sysuserid,serial,name,sys_user_name,user_id,dms_user_name,bar_code
+		from operation_record
+		<include refid="query"/>
+		order by id desc
+		limit #{start},#{pagesize}
+	</select>
+	<select id="getListCount" resultType="java.lang.Integer">
+		select count(id) as num
+		from operation_record
+		<include refid="query"></include>
+		order by id desc
+	</select>
+	<sql id="query">
+		<where>
+			1=1
+			<if test="name != null and name != ''">
+				and name LIKE concat('%',#{name},'%')
+			</if>
+			<if test="userName != null and userName != ''">
+				and sys_user_name LIKE concat('%',#{userName},'%')
+			</if>
+			<if test="dmsUserName != null and dmsUserName != ''">
+				and dms_user_name like concat('%',#{dmsUserName},'%')
+			</if>
+			<if test="beginTime != null">
+				and ctime <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="endTime != null">
+				and ctime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+			<if test="type != null and type != ''">
+				and type = #{type}
+			</if>
+		</where>
+	</sql>
+
+	<select id="getFault" resultType="com.gizwits.lease.device.entity.OperationRecord">
+		select bar_code barCode,reason from operation_record WHERE type in (1,6,8) and ctime like  concat(#{time},'%') and bar_code is not null  GROUP BY bar_code
+	</select>
+
+
+</mapper>

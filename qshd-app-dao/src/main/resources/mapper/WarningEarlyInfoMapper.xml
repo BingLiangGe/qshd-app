@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningEarlyInfoDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.warning.entity.WarningEarlyInfo">
+        <id column="id" property="id"/>
+        <result column="warning_name" property="warningName"/>
+        <result column="warning_id" property="warningId"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="report_number" property="reportNumber"/>
+        <result column="warning_number" property="warningNumber"/>
+        <result column="report_value" property="reportValue"/>
+        <result column="warning_value" property="warningValue"/>
+        <result column="parameter" property="parameter"/>
+        <result column="level" property="level"/>
+        <result column="warning_type" property="warningType"/>
+        <result column="sn" property="sn"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="battery_mac" property="batteryMac"/>
+        <result column="cabinet_mac" property="cabinetMac"/>
+        <result column="cabinet_idx" property="cabinetIdx"/>
+        <result column="cabinet_name" property="cabinetName"/>
+        <result column="cabinet_responsible" property="cabinetResponsible"/>
+        <result column="cabinet_responsible_mobile" property="cabinetResponsibleMobile"/>
+        <result column="dms_user_id" property="dmsUserId"/>
+        <result column="inform_user" property="informUser"/>
+        <result column="inform_user_mobile" property="informUserMobile"/>
+        <result column="msg_form" property="msgForm"/>
+        <result column="msg_result" property="msgResult"/>
+        <result column="confirm_ctime" property="confirmCtime"/>
+        <result column="confirm_endtime" property="confirmEndtime"/>
+        <result column="msg_duration" property="msgDuration"/>
+        <result column="msg_status" property="msgStatus"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="address" property="address"/>
+        <result column="causes" property="causes"/>
+        <result column="result" property="result"/>
+        <result column="proposal" property="proposal"/>
+        <result column="is_msg" property="isMsg"/>
+        <result column="msg_time" property="msgTime"/>
+        <result column="is_look" property="isLook"/>
+    </resultMap>
+    <select id="getWarningInfoList" resultType="com.gizwits.lease.warning.dto.WarningEarlyInfoListDto">
+        select *
+        from warning_early_info
+        <include refid="query"></include>
+        <include refid="orderByField"></include>
+        limit #{start},#{pagesize}
+    </select>
+    <select id="getWarningInfoListExport" resultType="com.gizwits.lease.warning.dto.WarningEarlyInfoListDto">
+        select *
+        from warning_early_info
+        <include refid="query"></include>
+        <include refid="orderByField"></include>
+    </select>
+    <select id="getListCount" resultType="java.lang.Integer">
+        select count(id) as num
+        from warning_early_info
+        <include refid="query"></include>
+        order by id desc
+    </select>
+    <select id="getWarningLevelNum" resultType="com.gizwits.lease.warning.dto.WarningEarlyInfoLevelDto">
+        select `level`,count(*) as levelNum
+        from warning_early_info
+        <include refid="query"></include>
+        GROUP BY `level`
+        order by level desc
+    </select>
+    <sql id="orderByField">
+        <if test="orderByField == null ">
+            order by id
+        </if>
+        <if test="orderByField == 'reportNumber' ">
+            order by report_number
+        </if>
+        <if test="orderByField == 'ctime' ">
+            order by ctime
+        </if>
+        <if test="orderByField == 'utime' ">
+            order by utime
+        </if>
+        <if test="orderByField == 'msgDuration' ">
+            order by msg_duration
+        </if>
+        <if test="orderByField == 'msgTime' ">
+            order by msg_time
+        </if>
+        <if test="isAsc == 0 ">
+            desc
+        </if>
+        <if test="isAsc == 1 ">
+            asc
+        </if>
+        <if test="isAsc == null ">
+            desc
+        </if>
+    </sql>
+    <sql id="query">
+        <where>
+            <if test="isMsg != null and isMsg != ''">
+                is_msg <![CDATA[ >= ]]> #{isMsg}
+            </if>
+            <if test="isMsg == null">
+                is_msg = 1
+            </if>
+            <if test="begin != null">
+                and ctime <![CDATA[ >= ]]> #{begin}
+            </if>
+            <if test="end != null">
+                and ctime  <![CDATA[ <= ]]> #{end }
+            </if>
+            <if test="warningName != null and warningName != '' ">
+                and warning_name like concat('%',#{warningName},'%')
+            </if>
+            <if test="parameter != null and parameter != '' ">
+                and parameter  <![CDATA[ = ]]> #{parameter}
+            </if>
+            <if test="dmsUserId != null and dmsUserId != '' ">
+                and dms_user_id <![CDATA[ = ]]> #{dmsUserId}
+            </if>
+            <if test="sn != null and sn != '' ">
+                and sn like concat('%',#{sn},'%')
+            </if>
+            <if test="cabinetMac != null and cabinetMac != '' ">
+                and cabinet_mac like concat('%',#{cabinetMac},'%')
+            </if>
+            <if test="cabinetName != null and cabinetName != '' ">
+                and cabinet_name like concat('%',#{cabinetName},'%')
+            </if>
+            <if test="cabinetIdx != null and cabinetIdx != '' ">
+                and cabinet_idx <![CDATA[ = ]]> #{cabinetIdx}
+            </if>
+            <if test="level != null and level != ''">
+                and level <![CDATA[ = ]]> #{level}
+            </if>
+            <if test="warningType != null and warningType != ''">
+                and warning_type <![CDATA[ = ]]> #{warningType}
+            </if>
+            <if test="msgStatus != null and msgStatus != '' ">
+                and msg_status <![CDATA[ = ]]> #{msgStatus}
+            </if>
+            <if test="province != null and province != ''">
+                and province = #{province}
+            </if>
+            <if test="city != null and city != ''">
+                and city = #{city}
+            </if>
+        </where>
+    </sql>
+</mapper>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.coupon.dao.CouponKeyDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.coupon.entity.CouponKey">
+		<id column="coupon_key" property="couponKey" />
+		<result column="coupon_id" property="couponId" />
+		<result column="valid_time" property="validTime" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="user_id" property="userId" />
+		<result column="type" property="type" />
+		<result column="status" property="status" />
+		<result column="is_delete" property="isDelete" />
+		<result column="city" property="city" />
+		<result column="province" property="province" />
+		<result column="unit" property="unit" />
+		<result column="num" property="num" />
+		<result column="is_refund" property="isrefund" />
+	</resultMap>
+
+</mapper>

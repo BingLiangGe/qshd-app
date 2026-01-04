@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.electricvehicle.dao.RegressionStatisticsDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.electricvehicle.entity.RegressionStatistics">
+		<id column="id" property="id" />
+		<result column="frame_number" property="frameNumber"/>
+		<result column="license_plate_number" property="licensePlateNumber"/>
+		<result column="user_id" property="userId"/>
+		<result column="user_name" property="userName"/>
+		<result column="mobile" property="mobile"/>
+		<result column="point_status" property="pointStatus"/>
+		<result column="point_time" property="pointTime"/>
+		<result column="enterprise_id" property="enterpriseId"/>
+		<result column="affiliated_enterprises" property="affiliatedEnterprises"/>
+		<result column="ctime" property="ctime"/>
+	</resultMap>
+	<select id="list" resultType="com.gizwits.lease.electricvehicle.entity.RegressionStatistics">
+		SELECT id,frame_number,license_plate_number,user_id,user_name,mobile,point_status,point_time,enterprise_id,affiliated_enterprises
+		FROM regression_statistics
+		WHERE enterprise_id = #{enterpriseId} AND status = 0
+		AND ctime LIKE concat('%',#{mt},'%')
+		<if test="mobile != null and mobile != ''">
+			and mobile  like concat('%',#{mobile},'%')
+		</if>
+		<if test="frameNumber != null and frameNumber != ''">
+			and frame_number like concat('%',#{frameNumber},'%')
+		</if>
+		<if test="licensePlateNumber != null and licensePlateNumber != ''">
+			and license_plate_number like concat('%',#{licensePlateNumber},'%')
+		</if>
+		<if test="userName != null and userName != ''">
+			and user_name like concat('%',#{userName},'%')
+		</if>
+		<if test="enterpriseId != null and enterpriseId != ''">
+			and enterprise_id = #{enterpriseId}
+		</if>
+		<if test="startTime != null ">
+			and ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="startTime != null  and endTime != null">
+			and ctime  <![CDATA[ <= ]]> #{endTime }
+		</if>
+		<if test="status != null and status != ''">
+			and point_status = #{status}
+		</if>
+		<if	test="userId != null and userId != ''">
+			and user_id = #{userId}
+		</if>
+
+	</select>
+	<select id="getLikeByMonth" resultType="com.gizwits.lease.electricvehicle.entity.RegressionStatistics">
+		SELECT id,frame_number,license_plate_number,user_id,user_name,mobile,point_status,point_time,enterprise_id,affiliated_enterprises
+		 FROM regression_statistics
+		 WHERE point_time LIKE concat('%',#{mt},'%') and enterprise_id = #{enterpriseId} and point_status = 3
+	</select>
+
+</mapper>

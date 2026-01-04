@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.CabinetEnergyDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.CabinetEnergy">
+        <id column="id" property="id"/>
+        <result column="sno" property="sno"/>
+        <result column="mac" property="mac"/>
+        <result column="electricity" property="electricity"/>
+        <result column="dayuse" property="dayuse"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+    </resultMap>
+
+
+    <select id="svmDayuse" resultType="Double">
+		SELECT
+		SUM(sce.`dayuse`)
+		FROM
+		device d
+		JOIN stat_cabinet_energy sce
+		ON d.`sno` = sce.`sno`
+		AND sce.ctime <![CDATA[ > ]]> #{startTime}
+		AND sce.`ctime` <![CDATA[ <= ]]> #{endTime}
+	</select>
+</mapper>

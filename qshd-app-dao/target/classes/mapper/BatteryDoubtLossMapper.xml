@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.BatteryDoubtLossDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.BatteryDoubtLoss">
+        <id column="order_no" property="orderNo"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="user_id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="company_id" property="companyId"/>
+        <result column="company_name" property="companyName"/>
+        <result column="company_fee" property="companyFee"/>
+        <result column="order_ba_sn" property="orderBaSn"/>
+        <result column="order_commad" property="orderCommad"/>
+        <result column="order_remark" property="orderRemark"/>
+        <result column="cabinet_mac" property="cabinetMac"/>
+        <result column="device_sno_name" property="deviceSnoName"/>
+        <result column="device_mac_name" property="deviceMacName"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <resultMap id="BatteryDoubtLossListDto" type="com.gizwits.lease.device.battery.dto.BatteryDoubtLossListDto">
+        <id column="order_no" property="orderNo"/>
+        <result column="order_ext_battery_sno" property="orderExtBatteryBarCode"/>
+        <result column="order_ext_battery_bar_code" property="orderExtBatteryBarCode"/>
+        <result column="order_ext_rental_time" property="orderExtRentalTime"/>
+        <result column="order_ext_rental_cabinet_sno" property="orderExtRentalCabinetSno"/>
+        <result column="order_ext_return_time" property="orderExtReturnTime"/>
+        <result column="order_ext_return_cabinet_sno" property="orderExtReturnCabinetSno"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="sno" property="sno"/>
+        <result column="mac" property="cabinetMac"/>
+        <result column="device_sno_name" property="deviceSnoName"/>
+        <result column="device_mac_name" property="deviceMacName"/>
+        <result column="command" property="orderCommad"/>
+        <result column="service_mode_name" property="serviceModeName"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="username"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="rental_cabinet_index" property="rentalCabinetIndex"/>
+        <result column="rental_cabinet_name" property="rentalCabinetName"/>
+        <result column="rental_cabinet_mac" property="rentalCabinetMac"/>
+        <result column="rental_time" property="rentalTime"/>
+        <result column="return_time" property="returnTime"/>
+        <result column="return_cabinet_index" property="returnCabinetIndex"/>
+        <result column="return_cabinet_name" property="returnCabinetName"/>
+        <result column="return_cabinet_mac" property="returnCabinetMac"/>
+        <result column="bar_sn" property="orderBaSn"/>
+        <result column="bar_sn_return" property="orderBaSnReturn"/>
+        <result column="remark" property="orderRemark"/>
+        <result column="launch_area_id" property="launchAreaId"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="company_id" property="companyId"/>
+        <result column="company_name" property="companyName"/>
+        <result column="fee" property="companyFee"/>
+        <result column="join_time" property="joinTime"/>
+        <result column="loss_order_no" property="lossOrderNo"/>
+        <result column="loss_is_deleted" property="lossIsDeleted"/>
+        <result column="loss_status" property="lossStatus"/>
+    </resultMap>
+
+    <select id="listYesterdayUsingOrder" resultMap="BatteryDoubtLossListDto">
+        SELECT c.battery_sno AS order_ext_battery_sno,
+            c.battery_bar_code AS order_ext_battery_bar_code,
+            c.rental_time AS order_ext_rental_time,
+            c.rental_cabinet_sno AS order_ext_rental_cabinet_sno,
+            c.return_time AS order_ext_return_time,
+            c.return_cabinet_sno AS order_ext_return_cabinet_sno,
+            o.order_no,
+            o.ctime,
+            o.utime,
+            o.sno,
+            o.mac,
+            (SELECT name FROM device WHERE sno=o.sno) as device_sno_name,
+	        (SELECT name FROM device WHERE mac=o.mac and is_deleted=0) as device_mac_name,
+            o.command,
+            o.service_mode_name,
+            o.user_id,
+            o.user_name,
+            o.agent_id,
+            o.rental_cabinet_index,
+            o.rental_cabinet_name,
+            o.rental_cabinet_mac,
+            o.rental_time,
+            o.return_time,
+            o.return_cabinet_index,
+            o.return_cabinet_name,
+            o.return_cabinet_mac,
+            o.bar_sn,
+            o.bar_sn_return,
+            o.remark,
+            o.launch_area_id,
+            o.order_status,
+            cu.company_id,
+            cu.company_name,
+            cu.fee,
+            cu.join_time,
+            lo.order_no as loss_order_no,
+            lo.is_deleted as loss_is_deleted,
+            lo.`status` as loss_status
+        FROM
+            order_base o
+            LEFT JOIN order_ext_cabinet c ON o.order_no = c.order_no
+            LEFT JOIN company_user cu ON cu.user_id = o.user_id AND cu.is_deleted=0
+	        LEFT JOIN battery_doubt_loss lo ON lo.order_no = o.order_no
+        WHERE o.ctime <![CDATA[ < ]]> DATE_SUB(NOW(),INTERVAL #{day} DAY) AND o.order_status = 4 ORDER BY o.ctime ASC
+    </select>
+    <select id="batteryDoubtLossList" resultMap="BaseResultMap"
+            parameterType="com.gizwits.lease.device.battery.dto.BatteryDoubltLossQueryDto">
+        select * from battery_doubt_loss
+        <include refid="listSql"></include>
+        order by ctime desc
+    </select>
+    <sql id="listSql">
+        <where>
+            <if test="query.orderBaSn != null">
+                and order_ba_sn like concat('%',#{query.orderBaSn},'%')
+            </if>
+            <if test="query.deviceMac != null">
+                and cabinet_mac like concat('%',#{query.deviceMac},'%')
+            </if>
+            <if test="query.deviceMacName != null">
+                and device_mac_name like concat('%',#{query.deviceMacName},'%')
+            </if>
+            <if test="query.deviceSnoName != null">
+                and device_mac_name like concat('%',#{query.deviceSnoName},'%')
+            </if>
+            <if test="query.startTime != null">
+                and ctime <![CDATA[ >= ]]> #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                and ctime  <![CDATA[ <= ]]> #{query.endTime }
+            </if>
+            <if test="query.orderNo != null and query.orderNo != ''">
+                and order_no = #{query.orderNo}
+            </if>
+            <if test="query.userId != null and query.userId != ''">
+                and user_id = #{query.userId}
+            </if>
+            <if test="query.companyId != null and query.companyId != ''">
+                and company_id = #{query.companyId}
+            </if>
+        </where>
+    </sql>
+</mapper>

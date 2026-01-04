@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningEarlyConfigDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.warning.entity.WarningEarlyConfig">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="warning_name" property="warningName"/>
+        <result column="type" property="type"/>
+        <result column="level" property="level"/>
+        <result column="parameter" property="parameter"/>
+        <result column="req" property="req"/>
+        <result column="number" property="number"/>
+        <result column="value" property="value"/>
+        <result column="inform_user" property="informUser"/>
+        <result column="inform_user_mobile" property="informUserMobile"/>
+        <result column="msg_form" property="msgForm"/>
+        <result column="msg_url" property="msgUrl"/>
+        <result column="msg_count" property="msgCount"/>
+        <result column="msg_is_complet" property="msgIsComplet"/>
+        <result column="msg_untreated" property="msgUntreated"/>
+        <result column="lockout" property="lockout"/>
+        <result column="is_deleted" property="isDeleted"/>
+    </resultMap>
+    <update id="updataConfig" parameterType="com.gizwits.lease.warning.entity.WarningEarlyConfig">
+        update warning_early_config
+        <set>
+            <if test="ctime != null">ctime=#{ctime},</if>
+            <if test="utime != null">utime=#{utime},</if>
+            warning_name=#{warningName},
+            <if test="type != null and type != ''">type=#{type},</if>
+            <if test="level != null and level != ''">level=#{level},</if>
+            <if test="parameter != null">parameter=#{parameter},</if>
+            <!--<if test="number != null">number=#{number},</if>
+            <if test="req != null">req=#{req},</if>-->
+            <if test="value != null and value != ''">value=#{value},</if>
+            inform_user=#{informUser},
+            inform_user_mobile=#{informUserMobile},
+            <if test="msgForm != null">msg_form=#{msgForm},</if>
+            msg_url=#{msgUrl},
+            lockout=#{lockout}
+        </set>
+        where id = #{id}
+    </update>
+    <select id="getWarningConfigList" resultType="com.gizwits.lease.warning.dto.WarningEarlyConfigListDto">
+        select *
+        from warning_early_config
+        <include refid="query"></include>
+        order by id desc
+        limit #{start},#{pagesize}
+    </select>
+    <select id="getListCount" resultType="java.lang.Integer">
+        select count(id) as num
+        from warning_early_config
+        <include refid="query"></include>
+        order by id desc
+    </select>
+    <select id="getMsgCount" resultType="java.lang.Integer">
+        select count(id) as num
+        from warning_early_info
+        where warning_id=#{warningId} and is_msg=1
+    </select>
+    <select id="getMsgIsComplet" resultType="java.lang.Integer">
+        select count(id) as num
+        from warning_early_info
+        where warning_id=#{warningId} and is_msg=1 and msg_status=2
+    </select>
+    <select id="getMsgUntreated" resultType="java.lang.Integer">
+        select count(id) as num
+        from warning_early_info
+        where warning_id=#{warningId} and is_msg=1 and msg_status=0
+    </select>
+    <select id="getMiniParameterByNumber" resultType="com.gizwits.lease.warning.entity.WarningEarlyConfig">
+        select *
+        from warning_early_config
+        where parameter=#{parameter} and is_deleted = 0 order by `number` asc limit 1
+    </select>
+    <sql id="query">
+        <where>
+            is_deleted = 0
+            <if test="warningName != null and warningName != '' ">
+                and warning_name like concat('%',#{warningName},'%')
+            </if>
+            <if test="type != null">
+                and `type` <![CDATA[ = ]]> #{type}
+            </if>
+            <if test="level != null">
+                and level  <![CDATA[ = ]]> #{level}
+            </if>
+        </where>
+    </sql>
+</mapper>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsBatteryLifeRecordMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsBatteryLifeRecord">
+        <id column="id" property="id" />
+        <result column="ctime" property="ctime" />
+        <result column="user_id" property="userId" />
+        <result column="bar_code" property="barCode" />
+        <result column="life_status" property="lifeStatus" />
+        <result column="remark" property="remark" />
+        <result column="cabinet_sno" property="cabinetSno" />
+        <result column="door" property="door" />
+        <result column="ctrlNumber" property="ctrlNumber" />
+        <result column="type" property="type" />
+    </resultMap>
+    <resultMap id="BaseResultMap1" type="com.gizwits.lease.dms.dto.RecordDto">
+        <result column="bar_code" property="barCode"/>
+        <result column="username" property="userName"/>
+        <result column="life_status" property="lifeStatus"/>
+        <result column="ctime" property="ctime"/>
+    </resultMap>
+    <select id="pageRecor" resultType="com.gizwits.lease.dms.dto.RecordDto">
+        SELECT dblr.id,du.username,dblr.life_status,dblr.bar_code,dblr.ctime
+		FROM dms_battery_life_record dblr JOIN dms_user du
+		on du.id = dblr.user_id
+		WHERE dblr.life_status is not null
+        <if test="barCode != null">
+            and dblr.bar_code = #{barCode}
+        </if>
+        <if test="lifeStatus != null">
+            and dblr.life_status = #{lifeStatus}
+        </if>
+        <if test="null !=status and status.size>0">
+            and dblr.life_status in
+            <foreach item="item" index="index" collection="status" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <if test="startTime != null ">
+            and dblr.ctime <![CDATA[ >= ]]> #{startTime}
+        </if>
+        <if test="startTime != null  and endTime != null">
+            and dblr.ctime  <![CDATA[ <= ]]> #{endTime }
+        </if>
+		ORDER BY ctime DESC
+        <include refid="limit_data"></include>
+    </select>
+    <sql id="limit_data">
+        <if test="pageSize > 0">
+            limit #{begin},#{pageSize}
+        </if>
+    </sql>
+</mapper>

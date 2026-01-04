@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.sharebenefit.dao.ShareBenefitInviterDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.sharebenefit.entity.ShareBenefitInviter">
+		<id column="id" property="id" />
+		<result column="station_user_id" property="stationUserId" />
+		<result column="invitee_id" property="inviteeId" />
+		<result column="invitation_time" property="invitationTime" />
+		<result column="utime" property="utime" />
+		<result column="activity_id" property="activityId" />
+		<result column="status" property="status" />
+		<result column="is_share_benefit" property="isShareBenefit" />
+		<result column="share_benefit_times" property="shareBenefitTimes" />
+		<result column="remark" property="remark" />
+		<result column="is_deleted" property="isDeleted" />
+	</resultMap>
+
+</mapper>

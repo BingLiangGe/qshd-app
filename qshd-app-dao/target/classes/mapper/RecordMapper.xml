@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.integral.dao.RecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.integral.entity.Record">
+		<id column="id" property="id" />
+		<result column="strategy_key" property="strategyKey"/>
+		<result column="user_name" property="userName"/>
+		<result column="user_id" property="userId"/>
+		<result column="ctime" property="ctime"/>
+		<result column="change" property="change"/>
+		<result column="istrue" property="isTrue"/>
+		<result column="push" property="push"/>
+		<result column="status" property="status"/>
+		<result column="total"	property="total"/>
+	</resultMap>
+
+</mapper>

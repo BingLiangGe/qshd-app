@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.OperationRecordLogDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.OperationRecordLog">
+		<id column="id" property="id" />
+		<result column="operation_record_id" property="operationRecordId" />
+		<result column="type" property="type" />
+		<result column="serial" property="serial" />
+		<result column="status" property="status" />
+		<result column="banstat" property="banstat" />
+		<result column="sn" property="sn" />
+		<result column="energy_left" property="energyLeft"/>
+		<result column="ctime" property="ctime"/>
+	</resultMap>
+
+</mapper>

@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.gizwits.lease.device.dao.DeviceBarcodeFeedbackMapper" >
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.dto.DeviceBarcodeFeedbackDto" >
+		<id column="id" property="id" jdbcType="INTEGER" />
+		<result column="product_id" property="productId" jdbcType="INTEGER" />
+		<result column="feedback_man" property="feedbackMan" jdbcType="VARCHAR" />
+		<result column="fb_bar_code" property="fbBarCode" jdbcType="VARCHAR" />
+		<result column="search_key" property="searchKey" jdbcType="VARCHAR" />
+		<result column="sys_bar_code" property="sysBarCode" jdbcType="VARCHAR" />
+		<result column="snos" property="snos" jdbcType="VARCHAR" />
+		<result column="feedback_time" property="feedbackTime" jdbcType="TIMESTAMP" />
+		<result column="remark" property="remark" jdbcType="VARCHAR" />
+	</resultMap>
+
+	<resultMap id="ReportResultMap" type="com.gizwits.lease.device.dto.DeviceBarcodeFeedbackReportDto" >
+		<id column="id" property="id" jdbcType="INTEGER" />
+		<result column="product_id" property="productId" jdbcType="INTEGER" />
+		<result column="feedback_man" property="feedbackMan" jdbcType="VARCHAR" />
+		<result column="fb_bar_code" property="fbBarCode" jdbcType="VARCHAR" />
+		<result column="search_key" property="searchKey" jdbcType="VARCHAR" />
+		<result column="sys_bar_code" property="sysBarCode" jdbcType="VARCHAR" />
+		<result column="snos" property="snos" jdbcType="VARCHAR" />
+		<result column="feedback_time" property="feedbackTime" jdbcType="TIMESTAMP" />
+		<result column="remark" property="remark" jdbcType="VARCHAR" />
+
+		<result column="sno" property="sno" jdbcType="VARCHAR" />
+		<result column="ctime" property="ctime" jdbcType="TIMESTAMP" />
+		<result column="utime" property="utime" jdbcType="TIMESTAMP" />
+		<result column="name" property="name" jdbcType="VARCHAR" />
+		<result column="mac" property="mac" jdbcType="VARCHAR" />
+		<result column="work_status" property="workStatus" jdbcType="INTEGER" />
+		<result column="online_status" property="onlineStatus" jdbcType="INTEGER" />
+		<result column="status" property="status" jdbcType="INTEGER" />
+		<result column="longitude" property="longitude" jdbcType="DECIMAL" />
+		<result column="latitude" property="latitude" jdbcType="DECIMAL" />
+		<result column="last_online_time" property="lastOnlineTime" jdbcType="TIMESTAMP" />		
+	</resultMap>
+
+	<sql id="Base_Column_List">
+		id,product_id,feedback_man,fb_bar_code,search_key,sys_bar_code,snos,feedback_time,remark
+	</sql>
+	
+	<sql id="Report_Column_List">
+		t1.product_id, t1.feedback_man, t1.fb_bar_code, t1.search_key, t1.sys_bar_code, t1.feedback_time, t1.remark, t1.snos sno, t2.ctime, t2.utime, t2.name, t2.mac, t2.work_status, t2.online_status, t2.status, t2.longitude, t2.latitude 
+	</sql>
+
+	<insert id="insertDeviceBarcodeFeedback" parameterType="com.gizwits.lease.device.dto.DeviceBarcodeFeedbackDto"  useGeneratedKeys="true" keyProperty="id">
+		insert into device_barcode_feedback
+		<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="productId != null">  product_id, </if>
+			<if test="feedbackMan != null and feedbackMan != ''">  feedback_man, </if>
+			<if test="fbBarCode != null and fbBarCode != ''">  fb_bar_code, </if>
+			<if test="searchKey != null and searchKey != ''">  search_key, </if>
+			<if test="sysBarCode != null and sysBarCode != ''">  sys_bar_code, </if>
+			<if test="snos != null and snos != ''">  snos, </if>
+			<if test="feedbackTime != null">  feedback_time, </if>
+			<if test="remark != null and remark != ''">  remark, </if>
+		</trim>
+		VALUES
+		<trim prefix="(" suffix=")" suffixOverrides="," >
+			<if test="productId != null"> #{productId,jdbcType=VARCHAR}, </if>
+			<if test="feedbackMan != null and feedbackMan != ''"> #{feedbackMan,jdbcType=VARCHAR}, </if>
+			<if test="fbBarCode != null and fbBarCode != ''"> #{fbBarCode,jdbcType=VARCHAR}, </if>
+			<if test="searchKey != null and searchKey != ''"> #{searchKey,jdbcType=VARCHAR}, </if>
+			<if test="sysBarCode != null and sysBarCode != ''"> #{sysBarCode,jdbcType=VARCHAR}, </if>
+			<if test="snos != null and snos != ''"> #{snos,jdbcType=VARCHAR}, </if>
+			<if test="feedbackTime != null"> #{feedbackTime,jdbcType=VARCHAR}, </if>
+			<if test="remark != null and remark != ''"> #{remark,jdbcType=VARCHAR}, </if>
+		</trim>
+	</insert>
+
+    <select id="selectDeviceBarcodeFeedbackById" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List" />
+        from device_barcode_feedback
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectDeviceBarcodeFeedbackListByParams" parameterType="map" resultMap="BaseResultMap">
+        select <include refid="Base_Column_List"/>
+        from device_barcode_feedback
+        <where>
+
+			<if test="productId != null"> and product_id=#{productId} </if>
+			<if test="feedbackMan != null and feedbackMan != ''"> and feedback_man=#{feedbackMan} </if>
+			<if test="fbBarCode != null and fbBarCode != ''"> and fb_bar_code=#{fbBarCode} </if>
+			<if test="searchKey != null and searchKey != ''"> and search_key=#{searchKey} </if>
+			<if test="sysBarCode != null and sysBarCode != ''"> and sys_bar_code=#{sysBarCode} </if>
+			<if test="snos != null and snos != ''"> and snos=#{snos} </if>
+			<if test="feedbackTime != null"> and feedback_time=#{feedbackTime} </if>
+			<if test="remark != null and remark != ''"> and remark=#{remark} </if>      
+        </where>
+    </select>
+
+    <update id="updateDeviceBarcodeFeedback" parameterType="com.gizwits.lease.device.dto.DeviceBarcodeFeedbackDto" >
+        update device_barcode_feedback
+        <set>
+			<if test="productId != null"> product_id=#{productId}, </if>
+			<if test="feedbackMan != null and feedbackMan != ''"> feedback_man=#{feedbackMan}, </if>
+			<if test="fbBarCode != null and fbBarCode != ''"> fb_bar_code=#{fbBarCode}, </if>
+			<if test="searchKey != null and searchKey != ''"> search_key=#{searchKey}, </if>
+			<if test="sysBarCode != null and sysBarCode != ''"> sys_bar_code=#{sysBarCode}, </if>
+			<if test="snos != null and snos != ''"> snos=#{snos}, </if>
+			<if test="feedbackTime != null"> feedback_time=#{feedbackTime}, </if>
+			<if test="remark != null and remark != ''"> remark=#{remark}, </if>
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+	<!--
+    <update id="updateDeviceBarcodeFeedbackStateByIdList">
+        update device_barcode_feedback set state=#{state} where id in 
+        <foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+            #{item,jdbcType=INTEGER}   
+        </foreach>            
+    </update>	
+	-->
+
+	<!-- 控制显示不删除 是否显示(0:显示,1:删除) -->
+	<!--
+	<update id="deleteDeviceBarcodeFeedbackById" parameterType="java.lang.Integer">
+		update device_barcode_feedback set =1 where id = #{id,jdbcType=INTEGER}
+	</update>
+	<update id="deleteDeviceBarcodeFeedbackByIdList">
+		update device_barcode_feedback set =1 where id in
+		<foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+			#{item,jdbcType=INTEGER}   
+		</foreach>            
+	</update>
+	-->
+
+	<delete id="deleteDeviceBarcodeFeedbackById" parameterType="java.lang.Integer">
+		delete from device_barcode_feedback where id = #{id,jdbcType=INTEGER}
+	</delete>
+	<delete id="deleteDeviceBarcodeFeedbackByIdList">
+		delete from device_barcode_feedback where id in
+		<foreach collection="list" item="item" index="index"  open="(" close=")" separator=",">  
+			#{item,jdbcType=INTEGER}   
+		</foreach>            
+	</delete>
+
+
+    <select id="selectDeviceBarcodeFeedbackReportListByParams" parameterType="map" resultMap="ReportResultMap">
+        select <include refid="Report_Column_List"/>
+        from (select * from device_barcode_feedback GROUP BY fb_bar_code) t1
+		left join device t2 on(t1.snos=t2.sno)
+        <where>
+			<if test="productId != null"> and t1.product_id=#{productId} </if>
+			<if test="feedbackMan != null and feedbackMan != ''"> and t1.feedback_man=#{feedbackMan} </if>
+			<if test="fbBarCode != null and fbBarCode != ''"> and t1.fb_bar_code=#{fbBarCode} </if>
+			<if test="searchKey != null and searchKey != ''"> and t1.search_key=#{searchKey} </if>
+			<if test="sysBarCode != null and sysBarCode != ''"> and t1.sys_bar_code=#{sysBarCode} </if>
+			<if test="snos != null and snos != ''"> and t1.snos=#{snos} </if>
+			<if test="feedbackTime != null"> and t1.feedback_time=#{feedbackTime} </if>
+			<if test="remark != null and remark != ''"> and t1.remark=#{remark} </if>      
+        </where>
+    </select>
+</mapper>

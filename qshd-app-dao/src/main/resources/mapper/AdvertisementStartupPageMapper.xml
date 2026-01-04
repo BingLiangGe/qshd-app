@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.message.dao.AdvertisementStartupPageDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.message.entity.AdvertisementStartupPage">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="big_picture" property="bigPicture" />
+		<result column="small_picture" property="smallPicture" />
+		<result column="status" property="status" />
+		<result column="url" property="url" />
+	</resultMap>
+
+	<select id="getAdvertisementStartupPage" resultType="com.gizwits.lease.message.entity.AdvertisementStartupPage">
+		SELECT * FROM advertisement_startup_page WHERE status = 0 ORDER BY ctime desc limit 1
+	</select>
+
+</mapper>

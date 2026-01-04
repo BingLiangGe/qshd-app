@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsUserMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.user.entity.DmsUser">
+        <id column="id" property="id" />
+        <result column="username" property="username" />
+        <result column="ctime" property="ctime" />
+        <result column="utime" property="utime" />
+        <result column="password" property="password" />
+        <result column="mobile" property="mobile" />
+        <result column="country" property="country"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="remark" property="remark" />
+        <result column="code" property="code" />
+        <result column="last_login_time" property="lastLoginTime" />
+        <result column="is_deleted" property="isDeleted" />
+        <result column="terminal" property="terminal" />
+        <result column="depot_id" property="depotId"/>
+
+    </resultMap>
+
+    <update id="updateMobile">
+        update user set mobile=#{mobile} where id = #{id}
+    </update>
+
+    <select id="getAgentOrOperatorList" resultType="com.gizwits.lease.dms.dto.DmsUserDropDownBoxDto">
+        SELECT name merchantName,id agentOrOperatorId,0 type FROM agent WHERE is_deleted = 0
+        UNION
+        SELECT name merchantName,id agentOrOperatorId,1 type FROM operator WHERE is_deleted = 0
+    </select>
+    <select id="getDBList" resultType="com.gizwits.lease.dms.dto.DmsDBUserDto">
+        SELECT d.id,d.username,d.mobile,
+        (SELECT count(*) FROM dms_battery WHERE user_id = d.id and `status` = 6) as repairBattery,
+        (SELECT count(*) FROM dms_battery WHERE user_id = d.id and `status` = 15) as enterBattery
+        FROM dms_user d WHERE d.terminal =1
+        <if test="userName != null">
+            and d.username LIKE concat('%',#{userName},'%')
+        </if>
+        <if test="mobile != null">
+            and d.mobile = #{mobile}
+        </if>
+        order by d.id desc
+
+    </select>
+
+
+</mapper>

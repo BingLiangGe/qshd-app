@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.meituan.dao.MeituanRefundChargeOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.meituan.entity.MeituanRefundChargeOrder">
+		<id column="id" property="id" />
+		<result column="trade_no" property="tradeNo" />
+		<result column="payment_order_id" property="paymentOrderId" />
+		<result column="mt_refund_no" property="mtRefundNo" />
+		<result column="channel" property="channel" />
+		<result column="is_online" property="isOnline" />
+		<result column="is_online_desc" property="isOnlineDesc" />
+		<result column="charge_order_no" property="chargeOrderNo" />
+		<result column="refund_charge_order_no" property="refundChargeOrderNo" />
+		<result column="mt_driver_id" property="mtDriverId" />
+		<result column="user_id" property="userId" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="refund_type" property="refundType" />
+		<result column="refund_type_desc" property="refundTypeDesc" />
+		<result column="refundable" property="refundable" />
+		<result column="refundable_desc" property="refundableDesc" />
+		<result column="refund_value" property="refundValue" />
+		<result column="is_all" property="isAll" />
+		<result column="refund_desc" property="refundDesc" />
+		<result column="refund_status" property="refundStatus" />
+		<result column="refund_status_desc" property="refundStatusDesc" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="callback_url" property="callbackUrl" />
+		<result column="card_name" property="cardName" />
+		<result column="card_bank" property="cardBank" />
+		<result column="card_privnce" property="cardPrivnce" />
+		<result column="card_city" property="cardCity" />
+		<result column="card_openbank" property="cardOpenbank" />
+		<result column="card_num" property="cardNum" />
+		<result column="bank_code" property="bankCode" />
+		<result column="reason" property="reason" />
+		<result column="remake" property="remake" />
+		<result column="user_nickname" property="userNickname" />
+		<result column="user_mobile" property="userMobile" />
+		<result column="apply_time" property="applyTime" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="apply_status" property="applyStatus" />
+		<result column="apply_status_desc" property="applyStatusDesc" />
+		<result column="payment_no" property="paymentNo" />
+		<result column="cmms_amt" property="cmmsAmt" />
+		<result column="deduction_status" property="deductionStatus" />
+		<result column="is_quit_job" property="isQuitJob" />
+	</resultMap>
+	<select id="findlistTo5" resultType="com.gizwits.lease.meituan.entity.MeituanRefundChargeOrder">
+		SELECT * FROM meituan_refund_charge_order WHERE
+		apply_status=2 and refundable=1 and refund_charge_order_no is not NULL and apply_time BETWEEN #{startTime} and #{endTime}
+		and utime <![CDATA[ < ]]> #{utime} limit 5;
+	</select>
+	<select id="findlistCtimeTo5" resultType="com.gizwits.lease.meituan.entity.MeituanRefundChargeOrder">
+		SELECT * FROM meituan_refund_charge_order WHERE
+			apply_status=2 and refundable=1 and refund_charge_order_no is not NULL and utime <![CDATA[ < ]]> #{utime} limit 5;
+	</select>
+    <select id="getApplyOrderList" resultType="com.gizwits.lease.refund.dto.RefundDepositListDto">
+		SELECT c.charge_order_no,
+			   c.fee as chargeorderfee,
+			   c.pay_time,
+			   c.wallet_type,
+			   c.wallet_name,
+			   c.province,
+			   c.city,
+			   c.`status` as chargeOrderStatus,
+			   mo.refund_value as refundmoney,
+			   mo.card_num,
+			   mo.card_name,
+			   mo.card_bank,
+			   mo.card_privnce,
+			   mo.card_city,
+			   mo.card_openbank,
+			   mo.ctime as refundctime,
+			   mo.utime as refundutime,
+			   mo.refund_type_desc,
+			   mo.reason,
+			   mo.apply_status,
+			   mo.apply_status_desc,
+			   mo.bank_code,
+			   mo.remake
+		FROM meituan_refund_charge_order mo
+				 LEFT JOIN user_wallet_charge_order c ON c.charge_order_no=mo.charge_order_no
+		WHERE mo.user_id=${userId}
+		ORDER BY
+			mo.apply_status = 3 DESC,
+			mo.apply_status ASC,
+			mo.utime ASC
+	</select>
+
+</mapper>

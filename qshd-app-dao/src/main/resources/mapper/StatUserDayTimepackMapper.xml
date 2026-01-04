@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.stat.dao.StatUserDayTimepackDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.stat.entity.StatUserDayTimepack">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="money" property="money"/>
+        <result column="ctime" property="ctime"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="from_type" property="fromType"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <resultMap id="BaseResultDtoMap" type="com.gizwits.lease.stat.dto.StatUserDayTimepackDto">
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="moneyTotal" property="money"/>
+        <result column="ctime" property="ctime"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+    </resultMap>
+
+    <resultMap id="StatUserDayTimepackListMap" type="com.gizwits.lease.stat.dto.StatUserDayTimepackListDto">
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="money" property="money"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="valid_time" property="validTime"/>
+        <result column="from_type" property="fromType"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <select id="getEreryDayUserTimepack" resultMap="StatUserDayTimepackListMap">
+		SELECT
+            t.user_id,
+            u.nickname AS user_name,
+            CASE
+                t.active_status
+                WHEN 1 THEN
+                ( t.FEE / t.num )
+                WHEN 2 THEN 0
+            END AS money,
+            t.form_type AS from_type,
+            t.order_no,
+            t.province,
+            t.city,
+            t.valid_time,
+            s.id AS t_id,
+            s.order_no AS t_order_no
+        FROM
+            time_package_order t
+            LEFT JOIN stat_user_day_timepack s ON s.order_no = t.order_no
+            AND DATE_FORMAT( s.ctime, '%Y-%m-%d' ) = DATE_FORMAT( NOW( ), '%Y-%m-%d' )
+            LEFT JOIN `user` u ON u.id = t.user_id
+        WHERE
+            u.is_deleted = 0
+            AND t.`status` = 2
+            AND DATE_FORMAT( t.valid_time, '%Y-%m-%d' ) > DATE_FORMAT( NOW( ), '%Y-%m-%d' )
+        GROUP BY
+            t.user_id,
+            t.city
+        ORDER BY
+            t.valid_time ASC;
+	</select>
+    <select id="getStatUserDayTimepackList" resultMap="BaseResultDtoMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayTimepackQueryDto">
+        select user_id,user_name,ctime,province,city,sum(money) as moneyTotal from stat_user_day_timepack
+        <include refid="listSql"></include>
+        GROUP BY user_id,city ORDER BY ctime DESC
+    </select>
+    <sql id="listSql">
+        <where>
+            <if test="query.startTime != null and query.startTime != ''">
+                and ctime <![CDATA[ >= ]]> #{query.startTime}
+            </if>
+            <if test="query.endTime != null and query.endTime != ''">
+                and ctime  <![CDATA[ <= ]]> #{query.endTime }
+            </if>
+            <if test="query.userId != null and query.userId != ''">
+                and user_id = #{query.userId}
+            </if>
+            <if test="query.userName != null and query.userName != ''">
+                and user_name = #{query.userName}
+            </if>
+            <if test="query.province != null and query.province != ''">
+                and province = #{query.province}
+            </if>
+            <if test="query.city != null and query.city != ''">
+                and city = #{query.city}
+            </if>
+        </where>
+    </sql>
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.warning.dao.WarningPhoneCallNoticeRecordDao">
+
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.warning.dto.WarningPhoneCallNoticeRecordDto">
+		<id column="id" jdbcType="INTEGER" property="id"/>
+		<result column="warning_info_id" jdbcType="INTEGER" property="warningInfoId"/>
+		<result column="called_show_number" jdbcType="VARCHAR" property="calledShowNumber"/>
+		<result column="called_number" jdbcType="VARCHAR" property="calledNumber"/>
+		<result column="tts_code" jdbcType="VARCHAR" property="ttsCode"/>
+		<result column="tts_param" jdbcType="VARCHAR" property="ttsParam"/>
+		<result column="volume" jdbcType="INTEGER" property="volume"/>
+		<result column="play_times" jdbcType="INTEGER" property="playTimes"/>
+		<result column="out_id" jdbcType="VARCHAR" property="outId"/>
+		<result column="request_id" jdbcType="VARCHAR" property="requestId"/>
+		<result column="call_id" jdbcType="VARCHAR" property="callId"/>
+		<result column="code" jdbcType="VARCHAR" property="code"/>
+		<result column="message" jdbcType="VARCHAR" property="message"/>
+		<result column="ctime" jdbcType="TIMESTAMP" property="ctime"/>
+		<result column="utime" jdbcType="TIMESTAMP" property="utime"/>
+	</resultMap>
+
+	<sql id="Base_Column_List">
+	    id, warning_info_id, called_show_number, called_number, tts_code, tts_param, volume,
+	    play_times, out_id, request_id, call_id, code, message, ctime, utime
+	</sql>
+
+	<select id="queryRecordByWarningInfoId" resultMap="BaseResultMap">
+		select
+			<include refid="Base_Column_List"/>
+		from warning_phone_call_notice_record
+		where warning_info_id = #{0}
+	</select>
+
+
+	<insert id="insert" parameterType="com.gizwits.lease.warning.entity.WarningPhoneCallNoticeRecord">
+	    insert into warning_phone_call_notice_record (warning_info_id, called_show_number,
+	      called_number, tts_code, tts_param,
+	      volume, play_times, out_id,
+	      request_id, call_id, code,
+	      message, ctime, utime
+	      )
+	    values (#{warningInfoId,jdbcType=INTEGER}, #{calledShowNumber,jdbcType=VARCHAR},
+	      #{calledNumber,jdbcType=VARCHAR}, #{ttsCode,jdbcType=VARCHAR}, #{ttsParam,jdbcType=VARCHAR},
+	      #{volume,jdbcType=INTEGER}, #{playTimes,jdbcType=INTEGER}, #{outId,jdbcType=VARCHAR},
+	      #{requestId,jdbcType=VARCHAR}, #{callId,jdbcType=VARCHAR}, #{code,jdbcType=VARCHAR},
+	      #{message,jdbcType=VARCHAR}, #{ctime,jdbcType=TIMESTAMP}, #{utime,jdbcType=TIMESTAMP}
+	      )
+	 </insert>
+
+
+</mapper>

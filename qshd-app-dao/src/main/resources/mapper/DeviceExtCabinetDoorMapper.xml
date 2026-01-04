@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceExtCabinetDoorDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.DeviceExtCabinetDoor">
+		<id column="mac" property="mac" />
+		<result column="serial" property="serial" />
+		<result column="name" property="name" />
+		<result column="ver" property="ver"/>
+		<result column="door_enable" property="doorEnable" />
+		<result column="utime" property="utime" />
+		<result column="barsn" property="barSn" />
+		<result column="battery_lock" property="batteryLock" />
+		<result column="stroke_lock" property="strokeLock" />
+		<result column="door_lock" property="doorLock" />
+		<result column="electricity" property="electricity" />
+		<result column="barutime" property="barutime" />
+		<result column="charge_enable" property="chargeEnable"/>
+		<result column="door_if_open" property="door_if_open"/>
+		<result column="opt_battery_type" property="barsnOptType"/>
+		<result column="bar_chip_highest_temp" property="batteryChipHighestTempture"/>
+
+	</resultMap>
+	<resultMap id="BaseResultMap1" type="com.gizwits.lease.device.entity.dto.DeviceExtCabinetFaultDoorDto">
+		<id column="mac" property="mac"/>
+		<result column="serial" property="serial"/>
+		<result column="name" property="name"/>
+		<result column="reason" property="reason"/>
+		<result column="sys_user_name" property="userName"/>
+		<result column="battery_lock" property="batteryLock" />
+		<result column="stroke_lock" property="strokeLock" />
+		<result column="door_lock" property="doorLock" />
+		<result column="door_enable" property="doorEnable"/>
+		<result column="ctime" property="ctime"/>
+		<result column="ver" property="ver"/>
+		<result column="charge_enable" property="chargeEnable"/>
+		<result column="address" property="address"/>
+		<result column="barsn" property="barsn"/>
+		<result column="door_if_open" property="door_if_open"/>
+		<result column="opt_battery_type" property="barsnOptType"/>
+		<result column="bar_chip_highest_temp" property="bar_chip_highest_temp"/>
+	</resultMap>
+
+	<select id="listPage" resultMap="BaseResultMap1" parameterType="com.gizwits.lease.device.entity.dto.DeviceExtCabinetDoorQueryDto">
+		select d.mac,d.serial,op.name,op.reason ,op.sys_user_name,d.door_enable,d.charge_enable,op.ctime,
+		CONCAT_WS('/',dla.province,dla.city,dla.area) address,op.bar_code barsn,
+		d.door_if_open,d.opt_battery_type,d.bar_chip_highest_temp,d.battery_lock,d.stroke_lock,d.door_lock
+		from device_ext_cabinet_door d left JOIN operation_record op on op.mac = d.mac and op.serial = d.serial
+		LEFT JOIN device dev ON dev.sno = op.sno
+		LEFT JOIN device_launch_area dla ON dla.id = dev.launch_area_id
+		<include refid="query"></include>
+		GROUP BY d.mac,d.serial
+		ORDER BY op.ctime DESC
+		limit #{begin},#{size}
+	</select>
+
+	<select id="findTotalSize" resultType="int" >
+		 select count(d.mac) as cnt from device_ext_cabinet_door d
+		 where
+		 d.door_enable =1
+	</select>
+
+	<sql id="cloumns_list">
+        d.mac,d.serial,d.name, d.door_enable,d.charge_enable,d.utime
+    </sql>
+
+	<sql id="query">
+		<where>
+			op.id in (select MAX(id) from operation_record od WHERE od.mac = op.mac and  op.serial = od.serial )
+			<if test="doorEnable != null">
+				and d.door_enable =  #{doorEnable}
+			</if>
+			<if test="chargeEnable != null">
+				and d.charge_enable =  #{chargeEnable}
+			</if>
+			<if test="name != null and name != ''">
+				and d.name like concat('%',#{name},'%')
+			</if>
+			<if test="beginTime != null ">
+				and d.utime <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="beginTime != null  and endTime != null">
+				and d.utime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+		</where>
+
+	</sql>
+
+	<sql id="limit_data">
+		limit #{begin},#{size}
+
+	</sql>
+
+	<select id="getDoorVersion" resultType="java.lang.Integer" >
+		 SELECT ver FROM device_ext_cabinet_door
+		 WHERE is_deleted = 0 AND ver is not null
+         GROUP BY ver
+	</select>
+	<select id="getDoorBarcode" resultType="com.gizwits.lease.device.entity.DeviceExtCabinetDoor">
+		SELECT * FROM device_ext_cabinet_door WHERE utime <![CDATA[ < ]]> '2019-12-11 23:59:59' and barsn != '--' and barsn != '有电池,无法读取条码!' and barsn is not null and barsn != '' and barsn != '---'
+	</select>
+
+</mapper>

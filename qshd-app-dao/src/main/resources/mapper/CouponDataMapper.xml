@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.coupon.dao.CouponDataDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.coupon.entity.CouponData">
+		<id column="id" property="id" />
+		<result column="coupon_key" property="couponKey" />
+		<result column="coupon_id" property="couponId" />
+		<result column="valid_time" property="validTime" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="user_id" property="userId" />
+		<result column="type" property="type" />
+		<result column="used" property="used" />
+		<result column="is_delete" property="isDelete" />
+		<result column="city" property="city" />
+		<result column="province" property="province" />
+		<result column="unit" property="unit" />
+		<result column="num" property="num" />
+		<result column="free" property="free"/>
+		<result column="name" property="name"/>
+		<result column="permanent_validity" property="permanentValidity"/>
+		<result column="remarks" property="remarks"/>
+		<result column="is_refund" property="isrefund" />
+		<result column="is_give" property="give" />
+	</resultMap>
+
+    <resultMap id="ListResultMap" type="com.gizwits.lease.coupon.dto.CouponDataDto">
+        <id column="id" property="id" />
+        <result column="ctime" property="ctime" />
+        <result column="coupon_key" property="couponKey" />
+        <result column="valid_time" property="validTime" />
+        <result column="type" property="type" />
+        <result column="used" property="used" />
+        <result column="user_id" property="userId" />
+        <result column="city" property="city" />
+        <result column="province" property="province" />
+		<result column="is_refund" property="isrefund" />
+    </resultMap>
+
+	<select id="listCouponDataPage" resultMap="ListResultMap">
+		SELECT  id,coupon_key,valid_time,ctime,user_id,type,used,city,province,is_refund
+		FROM coupon_data
+		where user_id =#{userId}
+        <if test="used != null">
+            and used = #{used}
+        </if>
+		order by ctime desc
+	</select>
+
+	<select id="getDetailPage" resultType="com.gizwits.lease.coupon.dto.CouponDataUpDto" >
+		SELECT c.id,c.ctime,c.utime,c.used,c.city,c.remarks,u.id userId,u.nickname,c.coupon_key couponKey,c.valid_time validTime,c.permanent_validity permanentValidity,
+		c.num,c.unit,c.free,c.is_refund
+		FROM coupon_data c JOIN user u ON c.user_id = u.id
+		AND c.coupon_id = #{couponId}
+		<if test="userId != null and userId != ''">
+			AND c.user_id = #{userId}
+		</if>
+		<if test="nickname != null and nickname != ''">
+			AND u.nickname like concat('%',#{nickname}, '%')
+		</if>
+		<if test="used != null and used != ''">
+			AND c.used = #{used}
+		</if>
+		<if test="city != null and city != ''">
+			AND c.city like concat('%',#{city}, '%')
+		</if>
+		<if test="beginTime != null">
+			AND c.ctime <![CDATA[ >= ]]> #{beginTime}
+		</if>
+		<if test="endTime != null">
+			AND c.ctime <![CDATA[ <= ]]> #{endTime}
+		</if>
+		ORDER BY ctime DESC
+	</select>
+
+	<select id="getCouponData" resultType="com.gizwits.lease.coupon.entity.CouponData" >
+		SELECT
+		  cd.id, cd.coupon_key couponKey, cd.coupon_id couponId,cd.valid_time validTime,
+		  cd.ctime, cd.utime, cd.user_id userId, cd.type, cd.used, cd.is_delete isDelete,
+		  cd.city, cd.province, cd.unit, cd.num, cd.free, cd.name, cd.permanent_validity permanentValidity,
+		  cd.remarks, cd.free_flag freeFlag, cd.operator, cd.is_refund, cd.is_give give,
+		  c.user_type userType
+		FROM
+		coupon_data cd left join coupon c on c.coupon_id = cd.coupon_id
+		WHERE
+		cd.user_id = #{couponDataDto.userId}
+		AND cd.type = 2
+		AND cd.used = 1
+		AND ( cd.valid_time <![CDATA[ > ]]> NOW( ) OR cd.permanent_validity = - 1 )
+		AND ( cd.city IS NULL OR cd.city LIKE concat('%',#{couponDataDto.city}, '%') )
+		AND ( cd.province IS NULL OR cd.province LIKE concat('%',#{couponDataDto.province}, '%') )
+		AND cd.free_flag <![CDATA[ <= ]]> #{couponDataDto.free}
+		AND c.product_type = #{couponDataDto.productType}
+		AND cd.is_give = 0
+		UNION
+		SELECT
+		  cd.id, cd.coupon_key couponKey, cd.coupon_id couponId,cd.valid_time validTime,
+		  cd.ctime, cd.utime, cd.user_id userId, cd.type, cd.used, cd.is_delete isDelete,
+		  cd.city, cd.province, cd.unit, cd.num, cd.free, cd.name, cd.permanent_validity permanentValidity,
+		  cd.remarks, cd.free_flag freeFlag, cd.operator, cd.is_refund, cd.is_give give,
+		  c.user_type userType
+		FROM
+		coupon_data cd left join coupon c on c.coupon_id = cd.coupon_id
+		WHERE
+		cd.user_id = #{couponDataDto.userId}
+		AND cd.type = 0
+		AND cd.used = 1
+		AND ( cd.valid_time <![CDATA[ > ]]> NOW( ) OR cd.permanent_validity = - 1 )
+		AND cd.city LIKE concat('%',#{couponDataDto.city}, '%')
+		AND  cd.province LIKE concat('%',#{couponDataDto.province}, '%')
+		AND cd.free <![CDATA[ <= ]]> #{couponDataDto.free}
+		AND c.product_type = #{couponDataDto.productType}
+		AND cd.is_give = 0
+	</select>
+
+	<select id="getCouponDataCount" resultType="java.lang.Integer" >
+		SELECT COUNT(*)
+		FROM (
+		SELECT
+		  cd.id
+		FROM
+		coupon_data cd left join coupon c on c.coupon_id = cd.coupon_id
+		WHERE
+		cd.user_id = #{couponDataDto.userId}
+		AND cd.type = 2
+		AND cd.used = 1
+		AND ( cd.valid_time <![CDATA[ > ]]> NOW( ) OR cd.permanent_validity = - 1 )
+		AND ( cd.city IS NULL OR cd.city LIKE concat('%',#{couponDataDto.city}, '%') )
+		AND ( cd.province IS NULL OR cd.province LIKE concat('%',#{couponDataDto.province}, '%') )
+		AND cd.free_flag <![CDATA[ <= ]]> #{couponDataDto.free}
+		AND c.product_type = #{couponDataDto.productType}
+		AND cd.is_give = 0
+		UNION
+		SELECT
+		  cd.id
+		FROM
+		coupon_data cd left join coupon c on c.coupon_id = cd.coupon_id
+		WHERE
+		cd.user_id = #{couponDataDto.userId}
+		AND cd.type = 0
+		AND cd.used = 1
+		AND ( cd.valid_time <![CDATA[ > ]]> NOW( ) OR cd.permanent_validity = - 1 )
+		AND cd.city LIKE concat('%',#{couponDataDto.city}, '%')
+		AND  cd.province LIKE concat('%',#{couponDataDto.province}, '%')
+		AND cd.free <![CDATA[ <= ]]> #{couponDataDto.free}
+		AND c.product_type = #{couponDataDto.productType}
+		AND cd.is_give = 0
+		) t
+	</select>
+
+	<select id="getCouponCount" resultType="java.lang.Integer" >
+		select count(*) from (
+		select count(*) from coupon_data where coupon_id = #{couponId} GROUP BY coupon_key
+		) t
+	</select>
+
+</mapper>

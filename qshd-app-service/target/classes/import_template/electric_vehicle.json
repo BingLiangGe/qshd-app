@@ -1,0 +1,5 @@
+[
+  {"cn":"车牌号", "en":"licensePlateNumber", "required": true, "maxLength": 16},
+  {"cn":"车架号", "en":"frameNumber", "required": true, "maxLength": 15 ,"minLength":15},
+  {"cn":"商户名", "en":"affiliatedEnterprises", "required": true, "maxLength": 20}
+]

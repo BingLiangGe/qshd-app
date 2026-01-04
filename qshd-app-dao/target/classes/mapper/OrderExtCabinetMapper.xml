@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.order.dao.OrderExtCabinetDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.order.entity.OrderExtCabinet">
+		<id column="order_no" property="orderNo" />
+		<result column="battery_sno" property="batterySno" />
+		<result column="battery_bar_code" property="batteryBarCode" />
+		<result column="rental_time" property="rentalTime" />
+		<result column="rental_cabinet_sno" property="rentalCabinetSno" />
+		<result column="return_time" property="returnTime" />
+		<result column="return_cabinet_sno" property="returnCabinetSno" />
+		<result column="return_door_serial" property="returnDoorSerial" />
+	</resultMap>
+
+	<resultMap id="OrderExtCabinetDto" type="com.gizwits.lease.order.dto.OrderExtCabinetDto" extends="BaseResultMap">
+		<result column="order_status" property="orderStatus"/>
+	</resultMap>
+
+	<select id="selectLastOrderByBatteryBarCode" resultMap="OrderExtCabinetDto">
+		SELECT oec.*, ob.order_status FROM order_ext_cabinet oec LEFT JOIN order_base ob ON oec.order_no = ob.order_no
+		WHERE oec.battery_bar_code = #{sn} ORDER BY ob.ctime DESC LIMIT 1
+	</select>
+    <select id="getBarCode" resultType="com.gizwits.lease.order.entity.OrderExtCabinet">
+		SELECT * FROM order_ext_cabinet WHERE battery_bar_code is not null and battery_bar_code != ''
+	</select>
+
+</mapper>

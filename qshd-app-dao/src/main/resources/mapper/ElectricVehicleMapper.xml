@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.electricvehicle.dao.ElectricVehicleDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.electricvehicle.entity.ElectricVehicle">
+		<id column="id" property="id" />
+		<!--<result column="collection_number" property="collectionNumber" />-->
+		<result column="license_plate_number" property="licensePlateNumber" />
+		<result column="frame_number" property="frameNumber" />
+		<result column="affiliated_enterprises" property="affiliatedEnterprises" />
+		<result column="ctime" property="ctime" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="enterprise_id" property="enterpriseId"/>
+	</resultMap>
+	<select id="list" resultType="com.gizwits.lease.electricvehicle.entity.ElectricVehicle">
+		SELECT id,license_plate_number,frame_number,affiliated_enterprises,ctime,is_deleted,enterprise_id FROM electric_vehicle
+	</select>
+
+	<select id="useElectricVehicle" resultType="java.lang.Integer">
+		select count(1) from electric_vehicle ev join electric_vehicle_user evu on evu.electric_vehicle_id = ev.id
+		WHERE
+		ev.enterprise_id = #{enterpriseId} GROUP BY ev.enterprise_id
+	</select>
+
+	<select id="lastUseElectricVehicle" resultType="java.lang.Integer">
+		select count(1) from electric_vehicle ev join electric_vehicle_user evu on evu.electric_vehicle_id = ev.id
+		WHERE
+-- 		PERIOD_DIFF( date_format( now( ) , '%Y%m' ) , date_format(evu.ctime, '%Y%m' ) ) =1 and
+		ev.enterprise_id = #{enterpriseId} and evu.status = 0 GROUP BY ev.enterprise_id
+	</select>
+	<select id="countVehicle" resultType="java.lang.Integer">
+		select count(1) from electric_vehicle ev join electric_vehicle_user evu on evu.electric_vehicle_id = ev.id WHERE evu.status = 0
+	</select>
+
+
+</mapper>

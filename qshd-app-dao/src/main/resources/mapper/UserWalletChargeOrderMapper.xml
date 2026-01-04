@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.wallet.dao.UserWalletChargeOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.wallet.entity.UserWalletChargeOrder">
+		<id column="charge_order_no" property="chargeOrderNo" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="wallet_type" property="walletType" />
+		<result column="fee" property="fee" />
+		<result column="balance" property="balance" />
+		<result column="status" property="status" />
+		<result column="username" property="username" />
+		<result column="wallet_name" property="walletName" />
+		<result column="pay_time" property="payTime" />
+		<result column="pay_type" property="payType" />
+		<result column="discount_money" property="discountMoney" />
+		<result column="user_id" property="userId" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="package_nums" property="packageNums" />
+		<result column="package_unit" property="packageUnit" />
+		<result column="bind_cabinet_sno" property="bindCabinetSno" />
+		<result column="activity_name" property="activityName" />
+		<result column="coupon_key" property="couponKey" />
+		<result column="remake" property="remake" />
+		<result column="result_code" property="resultCode" />
+		<result column="reason" property="reason" />
+		<result column="refund_time" property="refundTime" />
+		<result column="is_refund" property="isrefund" />
+		<result column="coupon_id" property="couponId" />
+		<result column="service_type" property="serviceType" />
+		<result column="mt_trade_no" property="mtTradeNo" />
+		<result column="refund_fee" property="refundFee" />
+		<result column="overdue_day" property="overdueDay" />
+		<result column="buy_one_active_id" property="buyOneActiveId" />
+		<result column="give_charge_order_no" property="giveChargeOrderNo" />
+	</resultMap>
+
+	<resultMap id="deposit" type="com.gizwits.lease.wallet.dto.DepositListDto">
+		<id column="charge_order_no" property="chargeOrderNo" />
+		<result column="fee" property="money" />
+		<result column="pay_time" property="payTime" />
+		<result column="pay_type" property="payType" />
+		<result column="mobile" property="mobile"/>
+		<result column="nickname" property="nickName"/>
+		<result column="remake" property="remake"/>
+		<result column="result_code" property="resultCode"/>
+		<result column="reason" property="reason"/>
+		<result column="refund_time" property="refundTime"/>
+		<result column="is_refund" property="isrefund"/>
+		<result column="coupon_id" property="couponId"/>
+		<result column="service_type" property="serviceType"/>
+		<result column="mt_trade_no" property="mtTradeNo"/>
+		<result column="refund_fee" property="refundFee"/>
+		<result column="overdue_day" property="overdueDay"/>
+	</resultMap>
+
+	<select id="listDeposit" resultMap="deposit" parameterType="com.gizwits.lease.wallet.dto.DepositQueryDto">
+		select  u.nickname ,u.mobile,w.service_type,
+		w.pay_time,w.pay_type,w.fee ,w.charge_order_no,w.status,u.id
+		userId,w.remake,w.result_code,w.reason,w.refund_time,w.is_refund,w.coupon_id,w.mt_trade_no,ifnull(w.refund_fee, mr.refund_value) refund_fee,
+		w.overdue_day
+		from user u join user_wallet_charge_order w
+		on u.id = w.user_id
+		left join meituan_refund_charge_order mr on w.mt_trade_no = mr.trade_no
+		left join user_agent ua on ua.user_id = u.id
+		<include refid="query"></include>
+		order by w.pay_time desc
+		limit #{start},#{pagesize}
+	</select>
+
+	<sql id="query">
+		<where>
+			<if test="userId != null and userId != ''">
+				and w.user_id = #{userId}
+			</if>
+			<if test="mobile != null and mobile != '' ">
+				and u.mobile like concat('%',#{mobile},'%')
+			</if>
+			<if test="serviceType != null and serviceType != ''">
+				and w.service_type = #{serviceType}
+			</if>
+			<if test="nickName != null and nickName != '' ">
+				and u.nickName like concat('%',#{nickName},'%')
+			</if>
+			<if test="begin != null">
+				and w.pay_time <![CDATA[ >= ]]> #{begin}
+			</if>
+			<if test="end != null">
+				and w.pay_time  <![CDATA[ <= ]]> #{end }
+			</if>
+			<if test="walletType != null and walletType != ''">
+				and w.wallet_type = #{walletType}
+			</if>
+			<if test="status != null and status != ''">
+				and w.status = #{status}
+			</if>
+			<if test="chargeOrderNo != null and chargeOrderNo != ''">
+				and w.charge_order_no like concat('%',#{chargeOrderNo},'%')
+			</if>
+			<if test="city != null and city != ''">
+				and w.city = #{city}
+			</if>
+            <!--<if test="userIds != null and userIds.size() > 0">
+                and w.user_id IN
+                <foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>-->
+			<if test="chargeOrderNos != null and chargeOrderNos.size() > 0">
+				and w.charge_order_no IN
+				<foreach item="item" index="index" collection="chargeOrderNos" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+			<if test="orderStatus != null and orderStatus.size() > 0">
+				and w.status IN
+				<foreach item="item" index="index" collection="orderStatus" open="(" separator="," close=")">
+					#{item}
+				</foreach>
+			</if>
+			<if test="agentId != null and agentId != ''">
+				and ua.agent_id = #{agentId}
+			</if>
+
+		</where>
+	</sql>
+
+
+	<select id="countNum" resultType="Integer" parameterType="com.gizwits.lease.wallet.dto.DepositQueryDto">
+		select count(*)
+		from user u join user_wallet_charge_order w
+		on u.id = w.user_id
+		left join meituan_refund_charge_order mr on w.mt_trade_no = mr.trade_no
+		left join user_agent ua on ua.user_id = u.id
+		<include refid="query"></include>
+	</select>
+	<select id="getCountAll" resultType="java.lang.Integer">
+		select count(1) from user_wallet WHERE wallet_type = 2 AND money > 198
+	</select>
+	<select id="getCountAllByCityAndMerchantId" resultType="java.lang.Integer">
+		select count(1) from user_wallet uw
+		<if test="type != null and type == 1 and merchantId != null">
+			LEFT JOIN user_agent u ON uw.user_id = u.user_id
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			LEFT JOIN user_operator u ON uw.user_id = u.user_id
+		</if>
+		WHERE uw.wallet_type = 2 AND uw.money > 198
+		<if test="city != null and city != ''">
+			and uw.city = #{city}
+		</if>
+		<if test="type != null and type == 1 and merchantId != null">
+			and u.agent_id = #{merchantId}
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			and u.operator_id = #{merchantId}
+		</if>
+	</select>
+	<select id="getThereIsNoRent" resultType="java.lang.Integer">
+		select count(user_id) from user_wallet u
+		where not EXISTS (select user_id from time_package_order t where t.valid_time > now() and t.status = 2 and t.is_deleted = 0 and t.fee > 198  and  t.user_id = u.user_id GROUP BY user_id)
+		 and u.money > 198 and wallet_type = 2
+	</select>
+	<select id="getNewDepositUsersToday"  resultType="java.lang.Integer">
+		select count(1) from user_wallet u where u.user_id in (select user_id from user_wallet_charge_order uw where u.user_id = uw.user_id and uw.wallet_type = 2 and uw.fee > 198 and uw.status = 5
+		and	uw.ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and uw.ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND))
+		and	u.ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and u.ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND) and u.money > 198 and u.wallet_type = 2
+	</select>
+	<select id="getUserRefundToday" resultType="java.lang.Integer">
+		select count(1) from user_wallet_use_record WHERE operation_type = 3
+		and ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND)
+	</select>
+
+	<select id="getActivityPayment" resultType="com.gizwits.lease.wallet.dto.ActivityPaymentDto">
+		SELECT uwco.charge_order_no chargeOrderNo, u.nickname nickName, u.mobile, uwco.pay_time payTime, uwco.user_id userId, uwco.fee, uwco.wallet_type walletType,uwco.package_nums packageNums
+		FROM user_wallet_charge_order uwco LEFT JOIN user u ON uwco.user_id = u.id
+		WHERE uwco.wallet_type in(4,6) AND uwco.is_refund = 0 AND uwco.status = 5 AND uwco.pay_time <![CDATA[ >= ]]> #{startTime} AND uwco.pay_time <![CDATA[ <= ]]> #{endTime}
+		<if test="chargeOrderNo != null and chargeOrderNo != ''">
+			and uwco.charge_order_no like concat('%',#{chargeOrderNo},'%')
+		</if>
+		<if test="mobile != null and mobile != ''">
+			and u.mobile like concat('%',#{mobile},'%')
+		</if>
+		<if test="nickName != null and nickName != ''">
+			and u.nickname like concat('%',#{nickName},'%')
+		</if>
+		<if test="userId != null">
+			and uwco.user_id = #{userId}
+		</if>
+		<if test="walletType != null">
+			and uwco.wallet_type = #{walletType}
+		</if>
+		<if test="identification == 12">
+			and uwco.package_nums in (93,188) and uwco.province = '广东省' and uwco.city = '深圳市'
+		</if>
+		<if test="packageNums != null">
+			and uwco.package_nums = ${packageNums}
+		</if>
+		ORDER BY uwco.pay_time DESC
+	</select>
+
+	<select id="findRefundDepositList" resultType="com.gizwits.lease.refund.dto.RefundDepositListDto">
+		SELECT c.charge_order_no,
+			   c.fee as chargeorderfee,
+			   c.pay_time,
+			   c.wallet_type,
+			   c.wallet_name,
+		       c.province,
+		       c.city,
+		       c.`status` as chargeOrderStatus,
+		       c.pay_type as payType,
+			   mo.refund_value as refundmoney,
+			   mo.card_num,
+			   mo.card_name,
+			   mo.card_bank,
+			   mo.card_privnce,
+			   mo.card_city,
+			   mo.card_openbank,
+			   mo.ctime as refundctime,
+			   mo.utime as refundutime,
+			   mo.refund_type_desc,
+			   mo.reason,
+			   mo.apply_status,
+			   mo.apply_status_desc,
+		       mo.bank_code,
+			   mo.remake
+		FROM user_wallet_charge_order c
+		    LEFT JOIN meituan_refund_charge_order mo ON c.charge_order_no=mo.charge_order_no
+		WHERE  c.wallet_type=2 and c.user_id=${userId} and c.province='${province}' and c.city='${city}' and c.`status` in(5,6,7,8) and (mo.apply_status <![CDATA[ <4 ]]> or mo.apply_status is null);
+	</select>
+</mapper>

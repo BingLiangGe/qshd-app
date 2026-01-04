@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.BatteryLossRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.BatteryLossRecord">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="sno" property="sno" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="deposit" property="deposit" />
+		<result column="deposit_order_nos" property="depositOrderNos" />
+        <result column="deposit_company_order_nos" property="depositComapanyOrderNos" />
+		<result column="order_nos" property="orderNos" />
+		<result column="user_id" property="userId" />
+		<result column="order_no" property="orderNo" />
+		<result column="deduct_time" property="deductTime" />
+		<result column="company_id" property="companyId" />
+		<result column="company_name" property="companyName" />
+		<result column="is_company" property="isCompany" />
+		<result column="fee" property="fee" />
+        <result column="company_fee" property="companyFee" />
+        <result column="status" property="status" />
+		<result column="loss_remake" property="lossRemake" />
+		<result column="retrieve_time" property="retrieveTime" />
+		<result column="audit_status" property="auditStatus" />
+		<result column="audit_time" property="auditTime" />
+		<result column="audit_refund_no" property="auditRefundNo" />
+        <result column="province" property="province" />
+        <result column="city" property="city" />
+	</resultMap>
+	<resultMap id="BaseResultMap1" type="com.gizwits.lease.device.vo.BatteryLossRecordVo">
+        <result column="id" property="id" />
+		<result column="sno" property="sno"/>
+		<result column="ctime" property="ctime"/>
+		<result column="nick_name" property="sysUsername"/>
+		<result column="nickname" property="userName"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_mobile" property="userMobile"/>
+        <result column="sys_user_id" property="sysUserId" />
+		<result column="deposit" property="money"/>
+		<result column="fee" property="fee"/>
+        <result column="company_fee" property="companyFee" />
+		<result column="order_no" property="orderNo"/>
+		<result column="is_company" property="isCompany"/>
+		<result column="bar_code" property="barCode" />
+        <result column="deposit_order_nos" property="depositOrderNos" />
+        <result column="deposit_company_order_nos" property="depositComapanyOrderNos" />
+        <result column="order_nos" property="orderNos" />
+        <result column="loss_remake" property="lossRemake" />
+        <result column="company_id" property="companyId" />
+        <result column="company_name" property="companyName" />
+        <result column="audit_status" property="auditStatus" />
+        <result column="audit_time" property="auditTime" />
+        <result column="audit_refund_no" property="auditRefundNo" />
+        <result column="province" property="province" />
+        <result column="city" property="city" />
+	</resultMap>
+    <select id="listPage" resultMap="BaseResultMap1" parameterType="com.gizwits.lease.device.entity.dto.DeviceLoseQueryDto">
+        select b.id,b.ctime,b.`sno`,b.`deposit`,b.`fee`,b.company_fee,b.`order_no`,b.is_company,b.user_id,b.sys_user_id,
+        b.deposit_order_nos,b.deposit_company_order_nos,b.order_nos,b.loss_remake,b.company_id,b.company_name,
+        b.audit_status,b.audit_time,b.audit_refund_no,b.province,b.city,
+        su.`nick_name`,u.`nickname`,u.mobile as user_mobile
+        FROM
+        battery_loss_record b
+        LEFT JOIN user u
+        ON b.`user_id` = u.`id`
+        LEFT JOIN sys_user su
+        ON su.`id` = b.`sys_user_id`
+        <include refid="whereSql"></include>
+        ORDER BY  b.ctime DESC
+    <!--<include refid="limit_data"></include>-->
+    </select>
+    <select id="selectBatteryLossRecordToOrderNo" resultMap="BaseResultMap1" resultType="com.gizwits.lease.device.vo.BatteryLossRecordVo">
+        select b.id,b.ctime,b.`sno`,b.`deposit`,b.`fee`,b.company_fee,b.`order_no`,b.is_company,b.user_id,b.sys_user_id,
+        b.deposit_order_nos,b.deposit_company_order_nos,b.order_nos,b.loss_remake,b.company_id,b.company_name,
+        b.audit_status,b.audit_time,b.audit_refund_no,b.province,b.city,
+        su.`nick_name`,u.`nickname`,u.mobile as user_mobile
+        FROM
+        battery_loss_record b
+        LEFT JOIN user u
+        ON b.`user_id` = u.`id`
+        LEFT JOIN sys_user su
+        ON su.`id` = b.`sys_user_id`
+        where b.order_no =#{orderNo}
+    </select>
+    <select id="getListCount" resultType="java.lang.Integer">
+        select count(b.id) as num
+        FROM
+        battery_loss_record b
+        LEFT JOIN user u
+        ON b.`user_id` = u.`id`
+        LEFT JOIN sys_user su
+        ON su.`id` = b.`sys_user_id`
+        <include refid="whereSql"></include>
+        ORDER BY  b.ctime DESC
+    </select>
+
+    <sql id="whereSql">
+        <where>
+            <if test="orderNo != null and orderNo != ''">
+                and b.order_no LIKE  concat('%',#{orderNo},'%')
+            </if>
+            <if test="sno != null and sno != ''">
+                and b.sno LIKE concat('%',#{sno},'%')
+            </if>
+            <if test="userName != null and userName != ''">
+                and u.`nickname` LIKE concat('%',#{userName},'%')
+            </if>
+            <if test="userId != null and userId != ''">
+                and b.`user_id` <![CDATA[ = ]]> #{userId}
+            </if>
+            <if test="beginTime != null ">
+                and b.ctime <![CDATA[ >= ]]> #{beginTime}
+            </if>
+            <if test="beginTime != null  and endTime != null">
+                and b.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+        </where>
+    </sql>
+
+    <sql id="limit_data">
+        limit #{start},#{pageSize}
+
+    </sql>
+</mapper>

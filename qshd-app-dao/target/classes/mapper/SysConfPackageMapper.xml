@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.packages.dao.SysConfPackageDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.packages.entity.SysConfPackage">
+		<id column="id" property="id" />
+		<result column="function_open_time" property="functionOpenTime" />
+		<result column="function_end_time" property="functionEndTime" />
+		<result column="blocked_package_time" property="blockedPackageTime" />
+		<result column="blocked_count" property="blockedCount" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="stat" property="stat" />
+		<result column="city" property="city" />
+		<result column="is_delete" property="isDelete" />
+	</resultMap>
+
+	<select id="pageList"  resultType="com.gizwits.lease.packages.dto.SysConfPackageUpdateDto">
+		SELECT function_open_time,function_end_time,blocked_package_time,blocked_count,stat,city,id
+		FROM sys_conf_package where is_delete = 0
+			<if test="city != null and city != ''">
+				and city = #{city}
+			</if>
+			<if test="beginTime != null ">
+				and function_open_time <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="endTime != null">
+				and function_open_time  <![CDATA[ <= ]]> #{endTime}
+			</if>
+			<if test="stat != null and stat != ''">
+				and stat = #{stat}
+			</if>
+		order by ctime desc
+	</select>
+
+</mapper>

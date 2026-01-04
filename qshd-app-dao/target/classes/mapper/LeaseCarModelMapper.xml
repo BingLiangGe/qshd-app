@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.leasecar.dao.LeaseCarModelDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.gizwits.lease.leasecar.entity.LeaseCarModel" id="leaseCarModelMap">
+        <result property="id" column="id"/>
+        <result property="shopId" column="shop_id"/>
+        <result property="carName" column="car_name"/>
+        <result property="originalPrice" column="original_price"/>
+        <result property="price" column="price"/>
+        <result property="rent" column="rent"/>
+        <result property="deposit" column="deposit"/>
+        <result property="overdueAmount" column="overdue_amount"/>
+        <result property="province" column="province"/>
+        <result property="city" column="city"/>
+        <result property="imgFiles" column="img_files"/>
+        <result property="ctime" column="ctime"/>
+        <result property="utime" column="utime"/>
+        <result property="status" column="status"/>
+        <result property="remarks" column="remarks"/>
+        <result property="isDeleted" column="is_deleted"/>
+    </resultMap>
+
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <sql id="querySql">
+        id, shop_id, car_name, original_price, price, rent, deposit, overdue_amount, province, city, img_files, ctime, utime, status, remarks, is_deleted
+    </sql>
+
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <sql id="querySqlByAlias">
+        id as id,
+        shop_id as shopId,
+        car_name as carName,
+        original_price as originalPrice,
+        price as price,
+        rent as rent,
+        deposit as deposit,
+        overdue_amount as overdueAmount,
+        province as province,
+        city as city,
+        img_files as imgFiles,
+        ctime as ctime,
+        utime as utime,
+        status as status,
+        remarks as remarks,
+        is_deleted as isDeleted
+    </sql>
+
+
+    <select id="queryMinRent" resultType="decimal">
+        select
+            ifnull(min(c.rent), '0.00')
+        from lease_car_model c where c.`status` = 0 and c.is_deleted = 0
+        and c.province like concat(#{province}, '%')
+        and c.city like concat(#{city}, '%')
+        and (select count(1) from lease_car_stock cs where cs.car_id = c.id and cs.`status` = 0) > 0
+    </select>
+
+    <select id="queryMaxRent" resultType="decimal">
+        select
+            ifnull(max(c.rent), '0.00')
+        from lease_car_model c where c.`status` = 0 and c.is_deleted = 0
+        and c.province like concat(#{province}, '%')
+        and c.city like concat(#{city}, '%')
+        and (select count(1) from lease_car_stock cs where cs.car_id = c.id and cs.`status` = 0) > 0
+    </select>
+
+    <select id="queryLeaseCarDetailsList" resultType="com.gizwits.lease.leasecar.vo.LeaseCarModelVO">
+        select
+            c.id,
+            c.car_name as carName,
+            c.province as province,
+            c.city as city,
+            c.original_price as originalPrice,
+            c.price as price,
+            c.rent as rent,
+            c.deposit as deposit,
+            c.img_files as imgFiles
+        from lease_car_model c
+        where c.`status` = 0 and c.is_deleted = 0
+        and c.province like concat(#{province}, '%')
+        and c.city like concat(#{city}, '%')
+        and (select count(1) from lease_car_stock cs where cs.car_id = c.id and cs.`status` = 0) > 0
+        order by c.ctime desc
+    </select>
+
+
+    <select id="queryLeaseCarDetailsById" resultType="com.gizwits.lease.leasecar.vo.LeaseCarModelVO">
+        select
+            c.id,
+            cs.id as shopId,
+            cs.shop_name as shopName,
+            c.car_name as carName,
+            c.province as province,
+            c.city as city,
+            c.original_price as originalPrice,
+            c.price as price,
+            c.rent as rent,
+            c.deposit as deposit,
+            c.img_files as imgFiles,
+            c.status,
+            (select count(1) from lease_car_stock cs where cs.car_id = c.id and cs.`status` = 0) as stockNum
+        from lease_car_model c
+        inner join lease_car_shop cs on cs.id = c.shop_id
+        where c.is_deleted = 0
+        and c.id = #{id}
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.packages.dao.TimePackageOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.packages.entity.TimePackageOrder">
+		<id column="order_no" property="orderNo" />
+		<result column="status" property="status" />
+		<result column="user_id" property="userId" />
+		<result column="fee" property="fee" />
+		<result column="num" property="num" />
+		<result column="unit" property="unit" />
+		<result column="province" property="province"/>
+		<result column="city" property="city"/>
+		<result column="valid_time" property="validTime" />
+		<result column="pay_type" property="payType" />
+		<result column="pay_time" property="payTime" />
+		<result column="pre_order_no" property="preOrderNo" />
+		<result column="pre_valid_time" property="preValidTime" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="form_type" property="formType"/>
+		<result column="cabinet_sno" property="cabinetSno" />
+		<result column="refund_time" property="refundTime" />
+		<result column="refund_fee" property="refundFee" />
+		<result column="active_status" property="activeStatus" />
+		<result column="active_time" property="activeTime" />
+		<result column="increase_day" property="increaseDay" />
+		<result column="from_name" property="fromName" />
+		<result column="is_refund" property="isrefund"/>
+		<result column="service_type" property="serviceType"/>
+		<result column="buy_one_active_id" property="buyOneActiveId"/>
+	</resultMap>
+
+
+	<resultMap id="TimePackageOrderStat" type="com.gizwits.lease.packages.dto.TimePackageOrderStatDto">
+		<result column="cabinet_sno" property="cabinetSno" />
+		<result column="user_valid_count" property="userValidCount"/>
+		<result column="user_count" property="userCount"/>
+	</resultMap>
+	<update id="updataExpiredPackage">
+		UPDATE time_package_order SET active_status = -1 ,utime=NOW() WHERE  active_status=1 AND valid_time <![CDATA[ <NOW() ]]>  and `status`=2
+	</update>
+	<select id="getCabinetValidUserCount" resultType="java.lang.Integer" parameterType="java.lang.String">
+		select count(distinct user_id) as user_valid_count
+		from time_package_order
+		where
+		status=2
+		and
+		cabinet_sno=#{cabinetSno}
+		and
+		valid_time > current_time
+		group by cabinet_sno;
+	</select>
+	<select id="getAllCabinetValidUserCountList" resultMap="TimePackageOrderStat" >
+		select count(distinct user_id) as user_valid_count,
+		        cabinet_sno
+		from time_package_order
+		where
+		status=2
+		and
+		valid_time > current_time
+		group by cabinet_sno;
+	</select>
+
+	<select id="getCabinetAllUserCount" resultMap="TimePackageOrderStat" >
+		select count(distinct user_id) as user_count ,
+		        cabinet_sno
+		from time_package_order
+		where
+		status=2
+		group by cabinet_sno;
+	</select>
+
+
+
+	<select id="getUserTimePackgeOrderOne" resultMap="BaseResultMap">
+		select * from time_package_order where user_id = #{userID} and status =#{status} and city = #{city} and province=#{province}
+		ORDER BY ctime DESC
+	</select>
+
+    <select id="list" resultType="com.gizwits.lease.packages.dto.TimePackageOrderDto">
+		select tpo.order_no orderNo, tpo.status, tpo.user_id userId, tpo.fee, tpo.num, tpo.unit, tpo.province, tpo.city, tpo.valid_time validTime,
+		tpo.pay_type payType, tpo.pay_time payTime, tpo.pre_order_no preOrderNo,tpo.pre_valid_time preValidTime, tpo.ctime, tpo.utime, tpo.service_type serviceTypeInt,
+		u.nickname as userName, u.mobile as userMobile,tpo.refund_fee refundFee
+		from time_package_order tpo
+		left join user u on tpo.user_id = u.id
+		where tpo.is_deleted = 0
+		<if test="serviceType != null">
+			and tpo.service_type = #{serviceType}
+		</if>
+		<if test="status != null">
+			and tpo.status = #{status}
+		</if>
+		<if test="orderNo != null and orderNo != ''">
+			and tpo.order_no like concat('%',#{orderNo},'%')
+		</if>
+		<if test="province != null and province != ''">
+			and tpo.province like concat('%',#{province},'%')
+		</if>
+		<if test="city != null and city != ''">
+			and tpo.city like concat('%',#{city},'%')
+		</if>
+		<if test="userId != null">
+			and tpo.user_id = #{userId}
+		</if>
+		<if test="userName != null and userName != ''">
+			and u.nickname like concat('%',#{userName},'%')
+		</if>
+		<if test="userMobile != null and userMobile != ''">
+			and u.mobile like concat('%',#{userMobile},'%')
+		</if>
+		<if test="startTime != null">
+			and tpo.ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and tpo.ctime <![CDATA[ <= ]]> #{endTime}
+		</if>
+		order by tpo.ctime desc
+	</select>
+
+
+	<select id="getAgentTimePkgOrderList" resultType="com.gizwits.lease.packages.dto.TimePackageOrderDto">
+		select tpo.*, u.nickname as userName, u.mobile as userMobile
+		from time_package_order tpo
+		left join user u on tpo.user_id = u.id
+		left join user_agent ua on ua.user_id = tpo.user_id
+		where tpo.is_deleted = 0
+		<if test="userId != null">
+			and tpo.user_id = #{userId}
+		</if>
+		<if test="status != null">
+			and tpo.status = #{status}
+		</if>
+		<if test="serviceType != null and serviceType != ''">
+			and tpo.service_type = #{serviceType}
+		</if>
+		<if test="orderNo != null and orderNo != ''">
+			and tpo.order_no like concat('%',#{orderNo},'%')
+		</if>
+		<if test="province != null and province != ''">
+			and tpo.province like concat('%',#{province},'%')
+		</if>
+		<if test="city != null and city != ''">
+			and tpo.city like concat('%',#{city},'%')
+		</if>
+		<if test="userName != null and userName != ''">
+			and u.nickname like concat('%',#{userName},'%')
+		</if>
+		<if test="userMobile != null and userMobile != ''">
+			and u.mobile like concat('%',#{userMobile},'%')
+		</if>
+		<if test="startTime != null">
+			and tpo.ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and tpo.ctime <![CDATA[ <= ]]> #{endTime}
+		</if>
+		<if test="agent_id != null">
+			and ua.agent_id = #{agent_id}
+		</if>
+
+		order by tpo.ctime desc
+	</select>
+    <select id="getTotalRent" resultType="java.lang.Integer">
+		SELECT
+		  count(1)
+		FROM
+		( SELECT count(1) FROM time_package_order WHERE valid_time <![CDATA[>]]> now() and fee > 198 and is_deleted = 0 and `status` = 2 GROUP BY user_id ORDER BY valid_time DESC ) a;
+	</select>
+	<select id="getTotalRentByCityAndMerchantId" resultType="java.lang.Integer">
+		SELECT
+		count(1)
+		FROM
+		( SELECT count(1) FROM time_package_order t
+		<if test="type != null and type == 1 and merchantId != null">
+			LEFT JOIN user_agent u ON t.user_id = u.user_id
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			LEFT JOIN user_operator u ON t.user_id = u.user_id
+		</if>
+		WHERE t.valid_time <![CDATA[>]]> now() and t.fee > 198 and t.is_deleted = 0 and t.`status` = 2
+		<if test="city != null and city != ''">
+			and t.city = #{city}
+		</if>
+		<if test="type != null and type == 1 and merchantId != null">
+			and u.agent_id = #{merchantId}
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			and u.operator_id = #{merchantId}
+		</if>
+		GROUP BY t.user_id
+		ORDER BY t.valid_time DESC ) a;
+	</select>
+    <select id="getRentIncreaseToday" resultType="java.lang.Integer">
+		select count(1) from time_package_order
+		WHERE user_id NOT in (select user_id from time_package_order where ctime <![CDATA[<]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s') and `status` = 2 and is_deleted = 0)
+		and	ctime <![CDATA[>=]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime <![CDATA[<=]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND) and is_deleted = 0 and `status` = 2 and fee > 198
+	</select>
+
+	<select id="getTimePackageOrderCount" resultType="java.lang.Integer">
+		SELECT
+		  count(1)
+		FROM time_package_order WHERE status = 2 AND fee NOT IN (0.01,0.00) GROUP BY user_id
+	</select>
+
+	<select id="getUserId" resultType="java.lang.Integer">
+		SELECT
+		  user_id
+		FROM time_package_order WHERE status = 2 AND fee NOT IN (0.01,0.00) GROUP BY user_id
+	</select>
+
+	<select id="getUserCountUse" resultType="com.gizwits.lease.packages.dto.ContinuityUserPackageDto">
+		SELECT
+		  t.user_id as userId,u.nickname as userName, u.mobile as userMobile,count(*) as packageCountUse
+        FROM time_package_order t left join user u ON t.user_id = u.id AND t.status = 2 AND t.fee NOT IN (0.01,0.00)
+		<!--<if test="orderNo != null and orderNo != ''">
+			and tpo.order_no like concat('%',#{orderNo},'%')
+		</if>-->
+		<if test="province != null and province != ''">
+			and t.province like concat('%',#{province},'%')
+		</if>
+		<if test="city != null and city != ''">
+			and t.city like concat('%',#{city},'%')
+		</if>
+		<if test="userId != null">
+			and t.user_id = #{userId}
+		</if>
+		<if test="userName != null and userName != ''">
+			and u.nickname like concat('%',#{userName},'%')
+		</if>
+		<if test="userMobile != null and userMobile != ''">
+			and u.mobile like concat('%',#{userMobile},'%')
+		</if>
+		<if test="startTime != null">
+			and t.ctime <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and t.ctime <![CDATA[ <= ]]> #{endTime}
+		</if>
+		<if test="ids != null and ids.get(0) != null">
+			and t.user_id IN
+			<foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+				#{item}
+			</foreach>
+		</if>
+		GROUP BY t.user_id
+        ORDER BY  count(*) DESC
+	</select>
+
+	<select id="retiredTimePackageOrderPage" resultType="com.gizwits.lease.packages.dto.TimePackageRetiredDto">
+		SELECT
+		t.order_no orderNo,
+		t.pay_time payTime,
+		t.active_time activeTime,
+		t.refund_time refundTime,
+		t.user_id userId,
+		t.city,
+		t.refund_fee refundFee,
+		t.valid_time validTime,
+		t.num num,
+		t.fee fee,
+		uwco.status resultCode,
+		uwco.discount_money couponPrice,
+		uwco.discount_money + t.fee originalPrice
+		FROM time_package_order t
+		JOIN user_wallet_charge_order uwco ON t.order_no = uwco.charge_order_no
+		AND uwco.status IN (7,8)
+		<if test="city != null and city != ''">
+			and t.city like concat('%',#{city},'%')
+		</if>
+		<if test="userId != null">
+			and t.user_id = #{userId}
+		</if>
+		<if test="orderNo != null and orderNo != ''">
+			and t.order_no like concat('%',#{orderNo},'%')
+		</if>
+		<if test="startTime != null">
+			and t.refund_time <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			and t.refund_time <![CDATA[ <= ]]> #{endTime}
+		</if>
+		ORDER BY  t.refund_time DESC
+	</select>
+
+	<select id="getValidTimePackageOrderList" resultType="com.gizwits.lease.packages.dto.TimePackageOrderList">
+		SELECT
+		t.order_no orderNo,
+		t.valid_time validTime,
+		t.form_type formType,
+		t.active_status activeStatus,
+		CONCAT(t.num,t.unit) title,
+		t.status,
+		t.num,
+		t.is_refund as isrefund,
+		t.fee,
+		t.from_name as formName,
+		t.give_type giveType
+		FROM time_package_order t WHERE t.status IN (2,7,8,9) AND t.active_status IN (0,1,2) AND t.user_id = #{userId} AND t.city like concat(#{city},'%')
+		ORDER BY pay_time
+	</select>
+
+	<select id="getInvalidTimePackageOrderList" resultType="com.gizwits.lease.packages.dto.TimePackageOrderList">
+		SELECT
+		t.order_no orderNo,
+		t.valid_time validTime,
+		t.form_type formType,
+		t.active_status activeStatus,
+		CONCAT(t.num,t.unit) title,
+		t.status,
+		t.num,
+		t.is_refund as isrefund,
+		t.fee,
+		t.give_type giveType
+		FROM time_package_order t WHERE t.status IN (2,7,8,9) AND t.active_status = -1 AND t.user_id = #{userId} AND t.city like concat(#{city},'%')
+		ORDER BY pay_time DESC
+	</select>
+
+	<select id="getUserIdByCity" resultType="java.lang.Integer">
+		SELECT user_id FROM time_package_order WHERE active_status = 1 AND city = #{city} AND province = #{province} AND is_deleted = 0
+		UNION
+		SELECT user_id FROM user_wallet  WHERE city = #{city} AND province = #{province} AND money > 0
+		UNION
+		SELECT user_id FROM company_user WHERE city = #{city} AND province = #{province} AND fee > 0 AND is_deleted = 0
+	</select>
+
+    <select id="getTimePackageOrderByCityCount" resultType="java.lang.Integer">
+		SELECT COUNT(DISTINCT tpo.user_id) FROM time_package_order tpo JOIN user_agent ua ON ua.user_id = tpo.user_id AND tpo.status IN (2,7,9) AND ua.agent_id = #{agentId} AND tpo.pay_time LIKE concat(#{time},'%')
+	</select>
+
+    <select id="getRefundCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT tpo.user_id) FROM time_package_order tpo JOIN user_agent ua ON ua.user_id = tpo.user_id AND tpo.status = 7 AND ua.agent_id = #{agentId} AND tpo.pay_time LIKE concat(#{time},'%')
+	</select>
+
+	<select id="getSumFeeByCityAndTime" resultType="com.gizwits.lease.packages.dto.TimePackageDto">
+        SELECT SUM(refund_fee) refundFee,SUM(fee) fee FROM time_package_order WHERE city = #{city} AND province = #{province} AND status IN (2,7) AND pay_time LIKE concat(#{time},'%')
+        AND pay_time > #{ctime}
+	</select>
+
+	<select id="getTimePackageOrder" resultType="com.gizwits.lease.packages.entity.TimePackageOrder">
+        SELECT * FROM time_package_order WHERE user_id = #{userId} AND ((valid_time <![CDATA[ >= ]]> #{startTime} and active_time <![CDATA[ <= ]]> #{startTime})
+        or (valid_time <![CDATA[ <= ]]> #{endTime} and active_time <![CDATA[ >= ]]> #{startTime}) or
+        (valid_time <![CDATA[ >= ]]> #{endTime} and active_time <![CDATA[ <= ]]> #{endTime})
+        ) limit 1
+	</select>
+
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.activity.dao.ActivityLotteryRecordDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.activity.entity.ActivityLotteryRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="win_prizes" property="winPrizes"/>
+        <result column="lcky_draw_time" property="lckyDrawTime"/>
+        <result column="is_deleted" property="isDeleted"/>
+        <result column="logistics_number" property="logisticsNumber" />
+    </resultMap>
+
+    <select id="getPage" resultType="com.gizwits.lease.activity.dto.ActivityLotteryRecordDto">
+		SELECT alr.id, alr.user_id userId, ara.addressee, alr.win_prizes winPrizes, alr.lcky_draw_time lckyDrawTime,
+        ara.mobile, ara.province, ara.city, ara.address, alr.logistics_number logisticsNumber, alr.grant_status grantStatus, u.nickname nickName
+        FROM activity_lottery_record alr JOIN user u ON alr.user_id = u.id
+        LEFT JOIN activity_receiving_address ara ON alr.user_id = ara.user_id
+        <where>
+            <if test="id != null">
+                and alr.id like concat('%',#{id},'%')
+            </if>
+            <if test="nickName != null and nickName != ''">
+                and u.nickname like concat('%',#{nickName},'%')
+            </if>
+            <if test="mobile != null and mobile != ''">
+                and ara.mobile like concat('%',#{mobile},'%')
+            </if>
+            <if test="userId != null">
+                and alr.user_id = #{userId}
+            </if>
+            <if test="grantStatus != null and grantStatus != ''">
+                and alr.grant_status = #{grantStatus}
+            </if>
+            <if test="ids != null and ids.size() > 0">
+                and alr.id IN
+                <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+        ORDER BY alr.lcky_draw_time DESC
+    </select>
+
+    <update id="updateNumber">
+        UPDATE activity_lottery_record SET logistics_number = #{logisticsNumber},grant_status = 1 WHERE user_id = #{userId}
+    </update>
+
+</mapper>

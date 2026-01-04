@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceBatteryDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DeviceBattery">
+        <id column="id" property="id"/>
+        <result column="type" property="type"/>
+        <result column="bar_code" property="barCode"/>
+        <result column="repeat_bar_code" property="repeatBarCode"/>
+    </resultMap>
+
+    <select id="getBusiness" resultType="com.gizwits.lease.dms.dto.IndexDropDownBoxDto">
+        SELECT name merchantName,id merchantId,1 type FROM agent WHERE is_deleted = 0
+        UNION
+        SELECT name merchantName,id merchantId,2 type FROM operator WHERE is_deleted = 0
+        UNION
+        SELECT supplier_name merchantName,id merchantId,0 type FROM dms_supplier
+    </select>
+
+    <select id="getAgentAndOperator" resultType="com.gizwits.lease.dms.dto.IndexDropDownBoxDto">
+        SELECT name merchantName,id merchantId,1 type FROM agent WHERE is_deleted = 0
+        UNION
+        SELECT name merchantName,id merchantId,2 type FROM operator WHERE is_deleted = 0
+    </select>
+
+</mapper>

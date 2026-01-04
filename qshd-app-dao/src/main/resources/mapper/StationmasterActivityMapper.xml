@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.station.dao.StationmasterActivityDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.station.entity.StationmasterActivity">
+		<id column="id" property="id" />
+		<result column="name" property="name" />
+		<result column="city" property="city" />
+		<result column="start_time" property="startTime" />
+		<result column="end_time" property="endTime" />
+		<result column="single_person_rebate" property="singlePersonRebate" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="status" property="status" />
+		<result column="audit_time" property="auditTime" />
+		<result column="full_person_rebate" property="fullPersonRebate" />
+		<result column="full_number" property="fullNumber" />
+	</resultMap>
+
+	<select id="detailList" resultType="com.gizwits.lease.station.dto.ActivityDetailDto" >
+		SELECT
+		u.nickname,
+		u.id userId,
+		s.name,
+		s.id,
+		i.utime rebateTime,
+		IFNULL(i.return_amount,sa.single_person_rebate) rebateMoney
+		FROM inviter_info i
+		JOIN station_user s ON i.inviter_id = s.id
+		JOIN user u ON i.invitee_id = u.id
+		JOIN stationmaster_activity sa ON i.activity_id = sa.id
+		AND i.activity_id = #{activityId}
+		AND i.is_coupon = 1
+		<if test="name != null and name != ''">
+			AND s.name like concat('%',#{name}, '%')
+		</if>
+		<if test="beginTime != null">
+			AND s.ctime <![CDATA[ >= ]]> #{beginTime}
+		</if>
+		<if test="endTime != null">
+			AND s.ctime <![CDATA[ <= ]]> #{endTime}
+		</if>
+		ORDER BY s.ctime DESC
+	</select>
+
+</mapper>

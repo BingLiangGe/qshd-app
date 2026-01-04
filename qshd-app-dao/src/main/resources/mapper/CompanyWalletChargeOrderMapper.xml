@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.company.dao.CompanyWalletChargeOrderDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.company.entity.CompanyWalletChargeOrder">
+		<id column="charge_order_no" property="chargeOrderNo" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="wallet_type" property="walletType" />
+		<result column="fee" property="fee" />
+		<result column="balance" property="balance" />
+		<result column="status" property="status" />
+		<result column="username" property="username" />
+		<result column="wallet_name" property="walletName" />
+		<result column="pay_time" property="payTime" />
+		<result column="pay_type" property="payType" />
+		<result column="discount_money" property="discountMoney" />
+		<result column="company_id" property="companyId" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="sys_utime" property="sysUtime" />
+	</resultMap>
+
+
+	<resultMap id="walletRecord" type="com.gizwits.lease.company.dto.CompanyWalletChargeOrderListDto">
+		<id column="user_id" property="userID" />
+		<result column="fee" property="money" />
+		<result column="ctime" property="ctime" />
+		<result column="mobile" property="mobile"/>
+		<result column="username" property="nickName"/>
+		<result column="wallet_name" property="walletName"/>
+		<result column="wallet_type" property="walletType"/>
+		<result column="status" property="status"/>
+		<result column="pay_time" property="paytime"/>
+		<result column="pay_type" property="payType"/>
+		<result column="charge_order_no" property="chargeOrderNo"/>
+		<result column="utime" property="utime"/>
+		<result column="balance" property="balance"/>
+		<result column="company_id" property="companyId"/>
+		<result column="province" property="province"/>
+		<result column="city" property="city"/>
+	</resultMap>
+	<select id="companyWalletChargeOrderListPage" resultMap="walletRecord" parameterType="com.gizwits.lease.company.dto.CompanyWalletChargeOrderQueryDto">
+		select  u.mobile,
+		c.*
+		from company_wallet_charge_order c
+		LEFT JOIN `user` u on u.id = c.user_id
+		<include refid="query"></include>
+		order by c.utime desc
+		limit #{start},#{pagesize}
+	</select>
+
+	<sql id="query">
+		<where>
+			<if test="userID != null and userID!=''">
+				and c.user_id = #{userID}
+			</if>
+			<if test="mobile != null and mobile != '' ">
+				and u.mobile like concat('%',#{mobile},'%')
+			</if>
+
+			<if test="nickName != null and nickName != '' ">
+				and u.nickName like concat('%',#{nickName},'%')
+			</if>
+
+			<if test="chargeOrderNo != null and chargeOrderNo != '' ">
+				and c.charge_order_no like concat('%',#{chargeOrderNo},'%')
+			</if>
+
+			<if test="payType != null and payType!=''" >
+				and c.pay_type = #{payType}
+			</if>
+			<if test="begin != null">
+				and c.ctime <![CDATA[ >= ]]> #{begin}
+			</if>
+			<if test="end != null">
+				and c.ctime  <![CDATA[ <= ]]> #{end }
+			</if>
+			<if test="companyId != null">
+				and c.company_id = #{companyId}
+			</if>
+
+		</where>
+	</sql>
+
+	<select id="getCompanyWalletChargeOrderListCount"  resultType="int" parameterType="com.gizwits.lease.company.dto.CompanyWalletChargeOrderQueryDto">
+		select count(charge_order_no) from company_wallet_charge_order c where c.company_id = #{companyId};
+	</select>
+
+	<select id="getCompanyWalletChargeOrderListAllCount" resultType="java.lang.Integer">
+		select count(1) from company_user WHERE is_deleted = 0 and fee > 198
+	</select>
+	<select id="getCompanyWalletChargeOrderListAllCountByCityAndMerchantId" resultType="java.lang.Integer">
+		select count(1) from company_user cu
+		<if test="type != null and type == 1 and merchantId != null">
+			LEFT JOIN user_agent u ON cu.user_id = u.user_id
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			LEFT JOIN user_operator u ON cu.user_id = u.user_id
+		</if>
+		WHERE cu.is_deleted = 0 and cu.fee > 198
+		<if test="city != null and city != ''">
+			and cu.city = #{city}
+		</if>
+		<if test="type != null and type == 1 and merchantId != null">
+			and u.agent_id = #{merchantId}
+		</if>
+		<if test="type != null and type == 2 and merchantId != null">
+			and u.operator_id = #{merchantId}
+		</if>
+	</select>
+
+    <select id="getThereIsNoRent" resultType="java.lang.Integer">
+		select count(user_id) from company_user u
+		where not EXISTS (select 1 from time_package_order t where t.valid_time > now() and t.status = 2 and t.user_id = u.user_id and t.is_deleted = 0 and t.fee > 198 GROUP BY user_id)
+		and u.fee > 198 and u.is_deleted = 0
+	</select>
+	<select id="getNewDepositUsersToday" resultType="java.lang.Integer">
+		select count(1) from company_user u where u.user_id in (select user_id from company_wallet_charge_order uw where u.user_id = uw.user_id and uw.status = 5 and uw.fee > 198 and uw.wallet_type = 2
+		and	uw.ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and uw.ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND))
+		and	u.ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and u.ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND) and u.fee > 198 and u.is_deleted = 0
+	</select>
+	<select id="getUserRefundToday" resultType="java.lang.Integer">
+		select count(1) from company_wallet_use_record WHERE operation_type = 3
+		and ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+		and ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND)
+	</select>
+
+	<select id="recordPage" resultType="com.gizwits.lease.company.dto.FinancialRecordsDto" parameterType="com.gizwits.lease.company.dto.FinancialRecordsQueryDto">
+		select charge_order_no chargeOrderNo,username,pay_type payType,fee,sys_utime sysUtime,sys_user_name sysUserName,status,IFNULL(discount_money,0) discountMoney
+		from company_wallet_charge_order where pay_type IN (8,9)
+		<include refid="query2"></include>
+		order by utime desc
+	</select>
+	<sql id="query2">
+            <if test="sysUserId != null and sysUserId != ''">
+                and sys_user_id = #{sysUserId}
+            </if>
+			<if test="payType != null and payType!=''" >
+				and pay_type = #{payType}
+			</if>
+			<if test="username != null and username!=''" >
+				and username = #{username}
+			</if>
+			<if test="beginTime != null">
+				and ctime <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="endTime != null">
+				and ctime  <![CDATA[ <= ]]> #{endTime }
+			</if>
+			<if test="chargeOrderNo != null and chargeOrderNo!=''" >
+				and charge_order_no = #{chargeOrderNo}
+			</if>
+	</sql>
+</mapper>

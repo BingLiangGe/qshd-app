@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsBatchListMapper">
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsBatchList">
+        <id column="id" property="id" />
+        <result column="status" property="status"/>
+        <result column="batch" property="batch"/>
+        <result column="bar_code" property="barCode"/>
+        <result column="type" property="type"/>
+        <result column="first_time" property="firstTime"/>
+        <result column="out_type" property="outType"/>
+        <result column="out_status" property="outStatus"/>
+        <result column="receiver" property="receiver"/>
+    </resultMap>
+
+    <resultMap id="DmsBatchListDto" type="com.gizwits.lease.dms.device.dto.DmsBatchListDto">
+        <id column="id" property="id" />
+        <result column="status" property="status"/>
+        <result column="batch" property="batch"/>
+        <result column="bar_code" property="barCode"/>
+        <result column="type" property="type"/>
+        <result column="first_time" property="firstTime"/>
+        <result column="out_type" property="outType"/>
+        <result column="out_status" property="outStatus"/>
+        <result column="receiver" property="receiver"/>
+        <result column="batteryStatus" property="batteryStatus"/>
+        <result column="utime" property="utime"/>
+    </resultMap>
+
+    <select id="batchBatteryPage" resultMap="DmsBatchListDto" parameterType="com.gizwits.lease.dms.dto.RecordDto">
+        SELECT dbl.id,dbl.status,dbl.bar_code,dbl.type,dbl.first_time,dbl.out_type,out_status,dbl.receiver,db.status as batteryStatus ,dbl.utime
+        FROM dms_batch_list dbl LEFT JOIN dms_battery db ON db.bar_code = dbl.bar_code
+        <where>
+            <if test="batch != null">
+                and dbl.batch = #{batch}
+            </if>
+            <if test="depotId != null">
+                and dbl.depot_id = #{depotId}
+            </if>
+        </where>
+        ORDER BY dbl.id DESC
+
+    </select>
+    <select id="retrunBatchBatteryPage" resultType="com.gizwits.lease.dms.device.dto.DmsBatchListDto">
+        SELECT dbl.id,dbl.status,dbl.bar_code,dbl.type,dbl.first_time,dbl.out_type,out_status,dbl.receiver,dbl.utime
+        FROM dms_batch_list dbl
+        <where>
+            <if test="batch != null">
+                and dbl.batch = #{batch}
+            </if>
+            <if test="depotId != null">
+                and dbl.depot_id = #{depotId}
+            </if>
+        </where>
+        ORDER BY dbl.id DESC
+    </select>
+
+
+</mapper>

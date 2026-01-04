@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsBatteryStatisticDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.dms.entity.DmsBatteryStatistic">
+		<id column="id" property="id" />
+		<result column="citme" property="ctime" />
+		<result column="total" property="total" />
+		<result column="fault_count" property="faultCount" />
+		<result column="new_add" property="newAdd" />
+		<result column="lose_count" property="loseCount" />
+		<result column="fault_ratio" property="faultRatio" />
+	</resultMap>
+
+</mapper>

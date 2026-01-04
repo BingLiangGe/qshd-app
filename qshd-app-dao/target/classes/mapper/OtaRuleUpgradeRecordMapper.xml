@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.cabinet2ota.dao.OtaRuleUpgradeRecordDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.cabinet2.ota.entity.OtaRuleUpgradeRecord">
+		<id column="id" property="id" />
+		<result column="rule_sno" property="ruleSno" />
+		<result column="cabinet_mac" property="cabinetMac" />
+		<result column="cabinet_sno" property="cabinetSno" />
+		<result column="cabinet_name" property="cabinetName" />
+		<result column="upgrade_status" property="upgradeStatus" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="version" property="version" />
+		<result column="version" property="successDoor" />
+		<result column="version" property="failDoor" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+	</resultMap>
+
+</mapper>

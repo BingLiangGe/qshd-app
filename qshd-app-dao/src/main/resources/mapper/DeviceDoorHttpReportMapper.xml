@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.report.dao.DeviceDoorHttpReportDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.report.entity.DeviceDoorHttpReport">
+		<id column="id" property="id" />
+		<result column="mac" property="mac" />
+		<result column="name" property="name" />
+		<result column="door" property="door" />
+		<result column="barcode" property="barcode" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="change_type" property="changeType" />
+		<result column="battery_type" property="batteryType" />
+		<result column="connect_type" property="connectType" />
+		<result column="switch_type" property="switchType" />
+		<result column="door_enable" property="doorEnable" />
+		<result column="door_type" property="doorType" />
+		<result column="door_ver" property="doorVer" />
+		<result column="inorder" property="inorder" />
+		<result column="order_no" property="orderNo" />
+	</resultMap>
+
+	<select id="pageListExport" resultType="com.gizwits.lease.report.dto.DeviceDoorHttpReportDto">
+		SELECT
+		ddhr.id,
+		concat(ddhr.name,'(',d.hw_ver,'-',d.version,')') name,
+		ddhr.mac,
+		-- concat( dla.province, dla.city, dla.area, dla.address ) AS address,
+		ddhr.ctime,
+		ddhr.door,
+		ddhr.barcode,
+		ddhr.change_type changeType,
+		ddhr.battery_type batteryType,
+		ddhr.connect_type connectType,
+		ddhr.switch_type switchType,
+		ddhr.door_enable doorEnable,
+		ddhr.door_type doorType,
+		decd.ver
+		FROM
+		device d
+		-- JOIN device_launch_area dla ON d.launch_area_id = dla.id
+		JOIN device_door_http_report ddhr ON ddhr.mac = d.mac
+		-- AND ddhr.id IN (
+		-- SELECT MAX(id) FROM device_door_http_report GROUP BY mac,door)
+		JOIN device_ext_cabinet_door decd ON decd.mac = ddhr.mac and decd.serial = ddhr.door
+
+		<if test="name != null and name != ''">
+			AND LOCATE (#{name} , ddhr.name) > 0
+		</if>
+		<if test="mac != null and mac != ''">
+			AND LOCATE (#{mac} , ddhr.mac) > 0
+		</if>
+		<if test="changeType != null ">
+			AND ddhr.change_type = #{changeType}
+		</if>
+		<if test="batteryType != null ">
+			AND ddhr.battery_type = #{batteryType}
+		</if>
+		<if test="connectType != null ">
+			AND ddhr.connect_type = #{connectType}
+		</if>
+		<if test="switchType != null ">
+			AND ddhr.switch_type = #{switchType}
+		</if>
+		<if test="beginTime != null">
+			AND ddhr.ctime <![CDATA[ >= ]]> #{beginTime}
+		</if>
+		<if test="endTime != null">
+			AND ddhr.ctime  <![CDATA[ <= ]]> #{endTime }
+		</if>
+		<if test="doorType != null ">
+			AND ddhr.door_type = #{doorType}
+		</if>
+		<if test="ver != null  and ver != ''">
+			AND LOCATE (#{ver} , decd.ver) > 0
+		</if>
+		<if test="version != null and  version != ''">
+			AND LOCATE (#{version} , d.version) > 0
+		</if>
+		ORDER BY ddhr.ctime DESC
+	</select>
+
+
+</mapper>

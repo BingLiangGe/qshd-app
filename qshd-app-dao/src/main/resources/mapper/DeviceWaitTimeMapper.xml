@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.device.dao.DeviceWaitTimeDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.device.entity.DeviceWaitTime">
+		<id column="id" property="id" />
+		<result column="sno" property="sno" />
+		<result column="start_time" property="startTime" />
+		<result column="end_time" property="endTime" />
+		<result column="interval_length" property="intervalLength" />
+	</resultMap>
+
+	<select id="getPagExport" resultType="com.gizwits.lease.device.dto.DeviceWaitTimeDto" >
+		SELECT dw.sno,d.name,dw.start_time startTime,dw.end_time endTime,dw.interval_length intervalLength FROM device_wait_time dw JOIN device d ON dw.sno = d.sno
+		<if test="sno != null and sno != ''">
+			AND dw.sno = #{sno}
+		</if>
+		<if test="name != null and name != ''">
+			AND d.name like concat('%',#{name}, '%')
+		</if>
+		<if test="waitTimeMin != null and waitTimeMin != ''">
+			AND dw.interval_length <![CDATA[ >= ]]> #{waitTimeMin}
+		</if>
+		<if test="waitTimeMax != null and waitTimeMax != ''">
+			AND dw.interval_length <![CDATA[ <= ]]> #{waitTimeMax}
+		</if>
+		<if test="startTime != null">
+			AND dw.start_time <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			AND dw.start_time <![CDATA[ <= ]]> #{endTime}
+		</if>
+		ORDER BY dw.start_time DESC
+	</select>
+
+	<select id="getCountPagExport" resultType="com.gizwits.lease.device.dto.DeviceWaitTimeDto" >
+		SELECT dw.sno,d.name,COUNT(1) countTotal FROM device_wait_time dw JOIN device d ON dw.sno = d.sno
+		<if test="sno != null and sno != ''">
+			AND dw.sno = #{sno}
+		</if>
+		<if test="name != null and name != ''">
+			AND d.name like concat('%',#{name}, '%')
+		</if>
+		<if test="waitTimeMin != null and waitTimeMin != ''">
+			AND dw.interval_length <![CDATA[ >= ]]> #{waitTimeMin}
+		</if>
+		<if test="waitTimeMax != null and waitTimeMax != ''">
+			AND dw.interval_length <![CDATA[ <= ]]> #{waitTimeMax}
+		</if>
+		<if test="startTime != null">
+			AND dw.start_time <![CDATA[ >= ]]> #{startTime}
+		</if>
+		<if test="endTime != null">
+			AND dw.start_time <![CDATA[ <= ]]> #{endTime}
+		</if>
+		GROUP BY dw.sno
+		<if test="waitCountMin != null and waitCountMin != ''">
+			HAVING COUNT(1) <![CDATA[ >= ]]> #{waitCountMin}
+		</if>
+		<if test="waitCountMin != null and waitCountMin != ''">
+			HAVING COUNT(1) <![CDATA[ <= ]]> #{waitCountMax}
+		</if>
+		ORDER BY dw.start_time DESC
+	</select>
+
+</mapper>

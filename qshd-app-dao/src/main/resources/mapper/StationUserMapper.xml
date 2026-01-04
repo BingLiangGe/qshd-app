@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.station.dao.StationUserDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.station.entity.StationUser">
+		<id column="id" property="id" />
+		<result column="name" property="name" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="mobile" property="mobile" />
+		<result column=" card_no" property="cardNo" />
+		<result column="station_name" property="stationName" />
+		<result column="station_id" property="stationId" />
+		<result column="status" property="status" />
+		<result column="last_login_time" property="lastLoginTime" />
+		<result column="avatar" property="avatar" />
+		<result column="rebate" property="rebate" />
+		<result column="historical_rebate" property="historicalRebate" />
+		<result column="audit_time" property="auditTime" />
+		<result column="invitation_code" property="invitationCode" />
+	</resultMap>
+
+	<select id="pageList" resultType="com.gizwits.lease.station.dto.StationUserAmountDetailDto" >
+		SELECT
+		ii.invitee_id inviteeId,
+		u.mobile,
+		u.name,
+		u.ctime,
+		ii.pay_time payTime,
+		ii.utime,
+		ii.return_amount returnAmount
+		FROM
+		inviter_info ii JOIN user u on u.id = ii.invitee_id
+		<if test="stationId != null">
+			AND ii.inviter_id = #{stationId}
+		</if>
+		<if test="extractId != null">
+			AND ii.extract_id = #{extractId}
+		</if>
+
+		<if test="inviteeId != null">
+			AND ii.invitee_id = #{inviteeId}
+		</if>
+		<if test="mobile != null and mobile != '' ">
+			AND u.mobile like concat('%',#{mobile}, '%')
+		</if>
+		<if test="name != null and name != ''">
+			AND u.name like concat('%',#{name}, '%')
+		</if>
+
+		<if test="beginTime != null">
+			AND ii.invitation_time <![CDATA[ >= ]]> #{beginTime}
+		</if>
+		<if test="endTime != null">
+			AND ii.invitation_time <![CDATA[ <= ]]> #{endTime}
+		</if>
+
+		ORDER BY ii.invitation_time DESC
+	</select>
+
+</mapper>

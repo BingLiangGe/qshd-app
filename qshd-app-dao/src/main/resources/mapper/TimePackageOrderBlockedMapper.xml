@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.packages.dao.TimePackageOrderBlockedDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.packages.entity.TimePackageBlocked">
+		<id column="order_no" property="orderNo" />
+		<result column="user_id" property="userId" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="activity_id" property="activityId" />
+		<result column="user_name" property="userName" />
+		<result column="is_blocked" property="isBlocked" />
+		<result column="start_blocked_time" property="startBlockedTime" />
+		<result column="thawt_time" property="thawtTime" />
+		<result column="thawt_type" property="thawtType" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+	</resultMap>
+
+	<resultMap id="BaseResultMap1" type="com.gizwits.lease.packages.dto.SysConfPackageDetailDto">
+		<id column="user_id" property="userId" />
+		<result column="user_name" property="userName" />
+		<result column="start_blocked_time" property="startBlockedTime" />
+		<result column="thawt_time" property="thawTime" />
+		<result column="city" property="city" />
+		<result column="thawt_type" property="thawtType" />
+	</resultMap>
+
+	<select id="detailPageList"  resultMap="BaseResultMap1">
+		SELECT
+		tpo.user_id,tpo.user_name ,tpo.start_blocked_time,tpo.thawt_time ,tpo.city,tpo.thawt_type
+		FROM time_package_blocked tpo
+		<where>
+			<if test="activityId != null and activityId != ''">
+				and tpo.activity_id = #{activityId}
+			</if>
+			<if test="city != null and city != ''">
+				and tpo.city like concat('%',#{city},'%')
+			</if>
+			<if test="userId != null">
+				and tpo.user_id = #{userId}
+			</if>
+			<if test="userName != null and userName != ''">
+				and tpo.user_name like concat('%',#{userName},'%')
+			</if>
+			<if test="beginTime != null">
+				and tpo.start_blocked_time <![CDATA[ >= ]]> #{beginTime}
+			</if>
+			<if test="endTime != null">
+				and tpo.start_blocked_time <![CDATA[ <= ]]> #{endTime}
+			</if>
+		</where>
+		ORDER BY tpo.ctime DESC
+	</select>
+
+
+</mapper>

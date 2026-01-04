@@ -1,0 +1,614 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.stat.dao.StatUserDayDepositDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.stat.entity.StatUserDayDeposit">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="city" property="city"/>
+        <result column="deposit_count" property="depositCount"/>
+        <result column="deposit_new_count" property="depositNewCount"/>
+        <result column="deposit_loss_count" property="depositLossCount"/>
+        <result column="month_rent_count" property="monthRentCount"/>
+        <result column="month_rent_new_count" property="monthRentNewCount"/>
+        <result column="stat_cycle" property="statCycle"/>
+    </resultMap>
+
+    <resultMap id="GeneralUserDepositMap" type="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        <id column="city" property="city"/>
+        <result column="num" property="num"/>
+    </resultMap>
+
+    <resultMap id="StatHistoryMap" type="com.gizwits.lease.stat.dto.StatHistoryDto">
+        <result column="ctime" property="ctime"/>
+        <result column="deposit_count" property="depositCount"/>
+        <result column="deposit_new_count" property="depositNewCount"/>
+        <result column="deposit_loss_count" property="depositLossCount"/>
+        <result column="deposit_net_new_count" property="depositNetNewCount"/>
+        <result column="month_rent_count" property="monthRentCount"/>
+        <result column="month_rent_new_count" property="monthRentNewCount"/>
+        <result column="month_rent_net_new_count" property="monthRentNetNewCount"/>
+    </resultMap>
+    <resultMap id="StatHistoryCardMap" type="com.gizwits.lease.stat.dto.StatHistoryCardDto">
+        <result column="ctime" property="ctime"/>
+        <result column="user_activation_card_total" property="userActivationCardTotal"/>
+        <result column="user_activation_card_pay_total" property="userActivationCardPayTotal"/>
+        <result column="user_active_card_used_total" property="userActiveCardUsedTotal"/>
+        <result column="user_active_card_used_pay_total" property="userActiveCardUsedPayTotal"/>
+        <result column="day_timepack_card_purchase_total" property="dayTimepackCardPurchaseTotal"/>
+        <result column="day_timepack_card_purchase_pay_total" property="dayTimepackCardPurchasePayTotal"/>
+        <result column="day_timepack_card_refund_total" property="dayTimepackCardRefundTotal"/>
+        <result column="day_timepack_card_loss_total" property="dayTimepackCardLossTotal"/>
+        <result column="day_timepack_card_expire_total" property="dayTimepackCardExpireTotal"/>
+    </resultMap>
+
+    <resultMap id="StatUserDayDespositResultMap" type="com.gizwits.lease.stat.dto.StatUserDayDespositListDto">
+        <result column="ctime" property="ctime"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="deposit_count" property="depositCount"/>
+        <result column="deposit_new_count" property="depositNewCount"/>
+        <result column="deposit_loss_count" property="depositLossCount"/>
+        <result column="month_rent_count" property="monthRentCount"/>
+        <result column="month_rent_new_count" property="monthRentNewCount"/>
+        <result column="month_rent_net_new_count" property="monthRentNetNewCount"/>
+        <result column="month_rent_man_count" property="monthRentManCount"/>
+        <result column="stat_cycle" property="statCycle"/>
+    </resultMap>
+
+    <sql id="queryIds">
+            <if test="userIds != null and userIds.size() > 0">
+                and user_id IN
+                <foreach item="item" index="index" collection="userIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+    </sql>
+
+    <select id="getGeneralUserDepositCount" resultMap="GeneralUserDepositMap">
+        SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM user_wallet
+        where wallet_type=2
+        and money>198
+        and utime <![CDATA[ < ]]> #{data}
+        and city = #{city}
+        and province = #{province}
+    </select>
+
+    <select id="getCompanyUserDepositCount" resultMap="GeneralUserDepositMap">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from company_user
+        where fee>1
+        and is_deleted=0
+        and ctime <![CDATA[ < ]]> #{data}
+        and city = #{city}
+        and province = #{province}
+    </select>
+    <!--净新增押金-->
+    <select id="getGeneralUserDepositNetNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        SELECT IFNULL(city,#{city}) as city, COUNT(DISTINCT user_id) as num FROM user_wallet_charge_order
+        where wallet_type=2
+        and fee>198
+        and `status` in(5,7,8)
+        and city = #{city}
+        and province = #{province}
+        <include refid="queryIds"></include>
+
+    </select>
+    <!--新增押金-->
+    <select id="getGeneralUserDepositNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM user_wallet
+        where wallet_type=2
+        and money>198
+        and utime <![CDATA[ > ]]> #{startTime}
+        and utime <![CDATA[ < ]]> #{endTime}
+        and ctime <![CDATA[ > ]]> #{startTime}
+        and ctime <![CDATA[ < ]]> #{endTime}
+        and city = #{city}
+        and province = #{province}
+    </select>
+    <!--新增押金用户ID list-->
+    <select id="getGeneralUserDepositNewUserIdList" resultType="java.lang.Integer" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        SELECT user_id FROM  user_wallet_charge_order
+        where wallet_type=2
+        and fee>198
+        and pay_time <![CDATA[ > ]]> #{startTime}
+        and pay_time <![CDATA[ < ]]> #{endTime}
+        and `status` in(5,7,8)
+        and city = #{city}
+        and province = #{province}
+        and user_id IN(
+            SELECT user_id FROM user_wallet
+            where wallet_type=2
+            and money>198
+            and utime <![CDATA[ > ]]> #{startTime}
+            and utime <![CDATA[ < ]]> #{endTime}
+            and ctime <![CDATA[ > ]]> #{startTime}
+            and ctime <![CDATA[ < ]]> #{endTime}
+            and city = #{city}
+            and province = #{province}
+        )
+        GROUP BY user_id HAVING count(*)=1
+    </select>
+
+    <!--企业新增押金-->
+    <select id="getCompanyUserDepositNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+		select IFNULL(city,#{city}) as city, COUNT(*) as num from company_user
+		where fee>198
+		and is_deleted=0
+		and ctime <![CDATA[ > ]]> #{startTime}
+		and ctime <![CDATA[ < ]]>#{endTime}
+		and city = #{city}
+        and province = #{province}
+	</select>
+    <!--企业净新增押金-->
+    <select id="getCompanyUserDepositNetNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+		select IFNULL(city,#{city}) as city, COUNT(DISTINCT user_id) as num from company_user
+		where fee>198
+		and is_deleted=0
+		and ctime <![CDATA[ > ]]> #{startTime}
+		and ctime <![CDATA[ < ]]>#{endTime}
+		and city = #{city}
+        and province = #{province}
+        <include refid="queryIds"></include>
+	</select>
+    <!--企业新增押金用户ID list-->
+    <select id="getCompanyUserDepositNewUserIdList" resultType="java.lang.Integer" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+		SELECT user_id,fee,is_deleted FROM company_user
+		where ctime <![CDATA[ > ]]> #{startTime}
+		and ctime <![CDATA[ < ]]> #{endTime}
+		and city = #{city}
+        and province = #{province}
+        GROUP BY `user_id` HAVING count(*)=1 and fee > 198 and is_deleted = 0
+	</select>
+    <!--退回押金-->
+    <select id="getGeneralUserDepositRefundCount" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+		SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM
+		(SELECT city,username FROM user_wallet_charge_order
+		WHERE `STATUS` = 7 AND wallet_type = 2
+		AND utime <![CDATA[ > ]]> #{startTime} AND utime <![CDATA[ < ]]> #{endTime}
+		and city = #{city} and province = #{province} GROUP BY user_id) AS A
+	</select>
+    <!--退回押金-->
+    <select id="getGeneralUserDepositRefundCountByCityAndMerchantId" resultMap="GeneralUserDepositMap">
+		SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM
+		(SELECT u.city,u.username FROM user_wallet_charge_order u
+        <if test="type != null and type == 1 and merchantId != null">
+            LEFT JOIN user_agent ua ON u.user_id=ua.user_id
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            LEFT JOIN user_operator ua ON u.user_id=ua.user_id
+        </if>
+		WHERE u.`STATUS` = 7 AND u.wallet_type = 2
+        AND utime <![CDATA[ > ]]> #{date} AND utime <![CDATA[ < ]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        <if test="city != null and city != ''">
+            and u.city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and ua.agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and ua.operator_id = #{merchantId}
+        </if>
+		GROUP BY u.user_id) AS A
+	</select>
+    <!--企业退回押金-->
+    <select id="getCompanyUserDepositRefundCount" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+		SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM
+		(SELECT city, username FROM company_wallet_charge_order
+		WHERE `STATUS` = 7 AND wallet_type = 2 AND utime <![CDATA[ > ]]> #{startTime} AND utime <![CDATA[ < ]]> #{endTime}
+		and city = #{city} and province = #{province} GROUP BY user_id) AS A
+	</select>
+    <!--企业退回押金-->
+    <select id="getCompanyUserDepositRefundCountByCityAndMerchantId" resultMap="GeneralUserDepositMap">
+		SELECT IFNULL(city,#{city}) as city, COUNT(*) as num FROM
+		(SELECT city, username FROM company_wallet_charge_order u
+        <if test="type != null and type == 1 and merchantId != null">
+            LEFT JOIN user_agent ua ON u.user_id=ua.user_id
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            LEFT JOIN user_operator ua ON u.user_id=ua.user_id
+        </if>
+        WHERE u.`STATUS` = 7 AND u.wallet_type = 2
+        AND utime <![CDATA[ > ]]> #{date} AND utime <![CDATA[ < ]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        <if test="city != null and city != ''">
+            and u.city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and ua.agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and ua.operator_id = #{merchantId}
+        </if>
+        GROUP BY u.user_id) AS A
+	</select>
+    <!--有效付费月卡总数(有效付费月卡总数，只有自费和企业代缴的  status=2 and active_status>=0 and fee>1) 包括未激活的卡-->
+    <select id="getUserActivationCardPayTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and fee>1 and active_status <![CDATA[ > ]]> 0 and utime <![CDATA[ < ]]>#{endTime}
+        and city = #{city} and province = #{province}
+	</select>
+    <!--获取有效月卡总数(包含未付费) status=2 and active_status>=0  包括未激活的卡-->
+    <select id="getUserActivationCardTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and active_status <![CDATA[ >= ]]> 0 and utime <![CDATA[ < ]]>#{endTime}
+        and city = #{city} and province = #{province}
+	</select>
+    <!--获取已激活的月卡总数（包含自费，企业，优惠券等等）  status=2 and active_status>0-->
+    <select id="getUserActiveCardUsedTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and active_status <![CDATA[ > ]]> 0 and utime <![CDATA[ < ]]>#{endTime}
+        and city = #{city} and province = #{province}
+	</select>
+    <!--已激活的付费月卡总数（包含自费，企业，优惠券等等）  status=2 and active_status>0 and fee>1-->
+    <select id="getUserActiveCardUsedPayTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and active_status <![CDATA[ > ]]> 0 and fee>1
+        and city = #{city} and province = #{province}
+	</select>
+    <!--今日新增月卡总数，包含自费，企业，包含今日购买又退款的等等    pay_time=今天 and status>1-->
+    <select id="getDayTimepackCardPurchaseTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status>1 and pay_time <![CDATA[ >= ]]> #{startTime} and pay_time <![CDATA[ < ]]> #{endTime}
+        and city = #{city} and province = #{province}
+	</select>
+    <!--今日新增付费购买月卡总数，包含自费，企业，包含今日购买又退款的等等    pay_time=今天 and status>1 and fee>1 -->
+    <select id="getDayTimepackCardPurchasePayTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status>1 and pay_time <![CDATA[ >= ]]> #{startTime} and pay_time <![CDATA[ < ]]> #{endTime} and fee>1
+        and city = #{city} and province = #{province}
+	</select>
+    <!--今日退款月卡总数，包含自费，企业等等    refund_time=今天 and status=7 -->
+    <select id="getDayTimepackCardRefundTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=7 and refund_time <![CDATA[ >= ]]> #{startTime} and refund_time <![CDATA[ < ]]> #{endTime} and fee>1
+        and city = #{city} and province = #{province}
+	</select>
+    <!--今日丢失扣除月卡总数，包含自费，优惠券,企业等等    utime=今天 and status=9 -->
+    <select id="getDayTimepackCardLossTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=9 and utime <![CDATA[ >= ]]> #{startTime} and utime <![CDATA[ < ]]> #{endTime}
+        and city = #{city} and province = #{province}
+	</select>
+
+
+    <!--净新增有效月租总数-->
+    <select id="getGeneralUserTimePackNetNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2
+        and fee>1
+        and pay_time <![CDATA[ >= ]]> #{startTime}
+        and pay_time <![CDATA[ <= ]]>#{endTime}
+        and active_status <![CDATA[ >= ]]> 0
+        and city = #{city}
+        and province = #{province}
+        and user_id IN(
+        select user_id from time_package_order where  status in(2,7,9) and fee>1 and city = #{city} and province = #{province} GROUP BY user_id HAVING count(*)=1
+        )
+	</select>
+    <!--新增有效月租总数-->
+    <select id="getGeneralUserTimePackNewCount" resultMap="GeneralUserDepositMap" parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where `status`=2
+        and fee>1
+        and utime <![CDATA[ >= ]]> #{startTime}
+        and utime <![CDATA[ <= ]]> #{endTime}
+        and active_status <![CDATA[ >= ]]> 0
+        and city = #{city}
+        and province = #{province}
+	</select>
+    <select id="getYesterday" resultMap="StatHistoryMap">
+        /*SELECT SUM(deposit_count) as deposit_count ,SUM(deposit_new_count) as deposit_new_count,SUM(deposit_loss_count) as deposit_loss_count,SUM(deposit_net_new_count) as deposit_net_new_count,SUM(month_rent_count) as month_rent_count,SUM(month_rent_new_count) as month_rent_new_count,SUM(month_rent_net_new_count) as month_rent_net_new_count from stat_user_day_deposit
+        where stat_cycle = 1
+		and  DATEDIFF(ctime,NOW())=-1*/
+		SELECT SUM(deposit_count) as deposit_count ,
+		SUM(deposit_net_new_count) as deposit_new_count,
+		SUM(deposit_loss_count) as deposit_loss_count,
+		SUM(deposit_net_new_count) as deposit_net_new_count,
+		SUM(month_rent_man_count) as month_rent_count,
+		SUM(month_rent_net_new_count) as month_rent_new_count,
+		SUM(month_rent_net_new_count) as month_rent_net_new_count
+		FROM stat_user_day_deposit
+		WHERE stat_cycle = 1
+		GROUP BY ctime
+		ORDER BY ctime DESC LIMIT 0,1
+    </select>
+    <select id="getDepositByCityAndMerchantId" resultMap="StatHistoryMap">
+		SELECT SUM(deposit_count) as deposit_count ,
+		SUM(deposit_net_new_count) as deposit_new_count,
+		SUM(deposit_loss_count) as deposit_loss_count,
+		SUM(deposit_net_new_count) as deposit_net_new_count,
+		SUM(month_rent_man_count) as month_rent_count,
+		SUM(month_rent_net_new_count) as month_rent_new_count,
+		SUM(month_rent_net_new_count) as month_rent_net_new_count
+		FROM stat_user_day_deposit
+		WHERE stat_cycle = 1
+        <if test="city != null and city != ''">
+            and city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and operator_id = #{merchantId}
+        </if>
+        <if test="date != null">
+            AND ctime <![CDATA[>]]> #{date} AND ctime <![CDATA[<]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        </if>
+		GROUP BY ctime LIMIT 1
+    </select>
+    <select id="getYesterdayCard" resultMap="StatHistoryCardMap">
+        SELECT
+            SUM( user_activation_card_total ) AS user_activation_card_total,
+            SUM( user_activation_card_pay_total ) AS user_activation_card_pay_total,
+            SUM( user_active_card_used_total ) AS user_active_card_used_total,
+            SUM( user_active_card_used_pay_total ) AS user_active_card_used_pay_total,
+            SUM( day_timepack_card_purchase_total ) AS day_timepack_card_purchase_total,
+            SUM( day_timepack_card_purchase_pay_total ) AS day_timepack_card_purchase_pay_total,
+            SUM( day_timepack_card_refund_total ) AS day_timepack_card_refund_total,
+            sum( day_timepack_card_loss_total ) AS day_timepack_card_loss_total,
+            sum( day_timepack_card_expire_total ) AS day_timepack_card_expire_total
+        FROM
+            stat_user_day_timepack_card
+        WHERE
+            stat_cycle = 1 and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY
+            ctime
+        ORDER BY
+            ctime DESC
+            LIMIT 0,1
+    </select>
+    <select id="getCardByCityAndMerchantId" resultMap="StatHistoryCardMap">
+        SELECT
+            SUM( user_activation_card_total ) AS user_activation_card_total,
+            SUM( user_activation_card_pay_total ) AS user_activation_card_pay_total,
+            SUM( user_active_card_used_total ) AS user_active_card_used_total,
+            SUM( user_active_card_used_pay_total ) AS user_active_card_used_pay_total,
+            SUM( day_timepack_card_purchase_total ) AS day_timepack_card_purchase_total,
+            SUM( day_timepack_card_purchase_pay_total ) AS day_timepack_card_purchase_pay_total,
+            SUM( day_timepack_card_refund_total ) AS day_timepack_card_refund_total,
+            sum( day_timepack_card_loss_total ) AS day_timepack_card_loss_total,
+            sum( day_timepack_card_expire_total ) AS day_timepack_card_expire_total
+        FROM
+            stat_user_day_timepack_card
+        WHERE
+            stat_cycle = 1
+        <if test="city != null and city != ''">
+            and city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and operator_id = #{merchantId}
+        </if>
+        <if test="date != null">
+            AND ctime <![CDATA[>]]> #{date} AND ctime <![CDATA[<]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        </if>
+        GROUP BY
+            ctime LIMIT 1
+    </select>
+    <select id="getLastWeek" resultMap="StatHistoryMap">
+        /*SELECT
+        ctime,SUM(deposit_count) as deposit_count ,SUM(deposit_net_new_count) as deposit_new_count,SUM(deposit_loss_count) as deposit_loss_count,SUM(deposit_net_new_count) as deposit_net_new_count,SUM(month_rent_man_count) as month_rent_count,SUM(month_rent_new_count) as month_rent_new_count,SUM(month_rent_net_new_count) as month_rent_net_new_count
+        FROM stat_user_day_deposit
+        WHERE YEARWEEK(date_format(ctime,'%Y-%m-%d')) = YEARWEEK(now())-1  GROUP BY ctime  ORDER BY ctime DESC*/
+         SELECT ctime,sum(deposit_count) as deposit_count ,
+        SUM(deposit_net_new_count) as deposit_new_count,
+        SUM(deposit_loss_count) as deposit_loss_count,
+        SUM(deposit_net_new_count) as deposit_net_new_count,
+        SUM(month_rent_man_count) as month_rent_count,
+        SUM(month_rent_net_new_count) as month_rent_new_count,
+        SUM(month_rent_net_new_count) as month_rent_net_new_count
+          FROM stat_user_day_deposit
+          WHERE stat_cycle = 2
+          GROUP BY ctime ORDER BY ctime DESC LIMIT 0,1;
+    </select>
+    <select id="getLastWeekCard" resultMap="StatHistoryCardMap">
+        SELECT
+            SUM( user_activation_card_total ) AS user_activation_card_total,
+            SUM( user_activation_card_pay_total ) AS user_activation_card_pay_total,
+            SUM( user_active_card_used_total ) AS user_active_card_used_total,
+            SUM( user_active_card_used_pay_total ) AS user_active_card_used_pay_total,
+            SUM( day_timepack_card_purchase_total ) AS day_timepack_card_purchase_total,
+            SUM( day_timepack_card_purchase_pay_total ) AS day_timepack_card_purchase_pay_total,
+            SUM( day_timepack_card_refund_total ) AS day_timepack_card_refund_total,
+            sum( day_timepack_card_loss_total ) AS day_timepack_card_loss_total,
+            sum( day_timepack_card_expire_total ) AS day_timepack_card_expire_total
+        FROM
+            stat_user_day_timepack_card
+        WHERE
+            stat_cycle = 1 and DATEDIFF(ctime,NOW()) = -8 and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY
+            ctime
+        ORDER BY
+            ctime DESC
+            LIMIT 0,1
+    </select>
+    <select id="getLastMonth" resultMap="StatHistoryMap">
+        /*SELECT
+        ctime,SUM(deposit_count) as deposit_count ,
+        SUM(deposit_net_new_count) as deposit_new_count,
+        SUM(deposit_loss_count) as deposit_loss_count,
+        SUM(deposit_net_new_count) as deposit_net_new_count,
+        SUM(month_rent_man_count) as month_rent_count,
+        SUM(month_rent_net_new_count) as month_rent_new_count,
+        SUM(month_rent_net_new_count) as month_rent_net_new_count
+        FROM stat_user_day_deposit
+        WHERE PERIOD_DIFF(DATE_FORMAT(NOW(),'%Y%m'), DATE_FORMAT(ctime,'%Y%m')) = 1 GROUP BY ctime ORDER BY ctime desc LIMIT 0,1*/
+        SELECT ctime,sum(deposit_count) as deposit_count ,
+        SUM(deposit_net_new_count) as deposit_new_count,
+        SUM(deposit_loss_count) as deposit_loss_count,
+        SUM(deposit_net_new_count) as deposit_net_new_count,
+        SUM(month_rent_man_count) as month_rent_count,
+        SUM(month_rent_net_new_count) as month_rent_new_count,
+        SUM(month_rent_net_new_count) as month_rent_net_new_count
+          FROM stat_user_day_deposit
+          WHERE stat_cycle = 3
+          GROUP BY ctime ORDER BY ctime DESC LIMIT 0,1;
+    </select>
+    <select id="getLastMonthCard" resultMap="StatHistoryCardMap">
+        SELECT
+            SUM( user_activation_card_total ) AS user_activation_card_total,
+            SUM( user_activation_card_pay_total ) AS user_activation_card_pay_total,
+            SUM( user_active_card_used_total ) AS user_active_card_used_total,
+            SUM( user_active_card_used_pay_total ) AS user_active_card_used_pay_total,
+            SUM( day_timepack_card_purchase_total ) AS day_timepack_card_purchase_total,
+            SUM( day_timepack_card_purchase_pay_total ) AS day_timepack_card_purchase_pay_total,
+            SUM( day_timepack_card_refund_total ) AS day_timepack_card_refund_total,
+            sum( day_timepack_card_loss_total ) AS day_timepack_card_loss_total,
+            sum( day_timepack_card_expire_total ) AS day_timepack_card_expire_total
+        FROM
+            stat_user_day_timepack_card
+        WHERE
+            stat_cycle = 1 and DATEDIFF(ctime,NOW()) = -31 and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY
+            ctime
+        ORDER BY
+            ctime DESC
+            LIMIT 0,1
+    </select>
+    <select id="getDayBeforeYesterday" resultType="java.lang.Integer">
+        SELECT sum(month_rent_man_count) from stat_user_day_deposit where stat_cycle = 1
+        and DATEDIFF(ctime,NOW()) = -2
+        GROUP BY ctime ORDER BY ctime DESC LIMIT 0,1
+    </select>
+    <select id="getDayBeforeYesterdayCard" resultType="java.lang.Integer">
+        SELECT sum(user_activation_card_total) from stat_user_day_timepack_card where stat_cycle = 1
+        and DATEDIFF(ctime,NOW()) = -2 and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY ctime ORDER BY ctime DESC LIMIT 0,1
+    </select>
+    <select id="getWeekBeforeLast" resultType="java.lang.Integer">
+        SELECT sum(month_rent_man_count) FROM stat_user_day_deposit WHERE stat_cycle = 2
+        AND YEARWEEK(date_format(ctime,'%Y-%m-%d')) = YEARWEEK(DATE_SUB(NOW(), INTERVAL 7 DAY),2)
+        GROUP BY ctime ORDER BY ctime desc LIMIT 0,1
+    </select>
+    <select id="getWeekBeforeLastCard" resultType="java.lang.Integer">
+        SELECT sum(user_activation_card_total) FROM stat_user_day_timepack_card WHERE stat_cycle = 1
+        AND YEARWEEK(date_format(ctime,'%Y-%m-%d')) = YEARWEEK(DATE_SUB(NOW(), INTERVAL 7 DAY),2) and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY ctime ORDER BY ctime desc LIMIT 0,1
+    </select>
+    <select id="getMonthBeforeLast" resultType="java.lang.Integer">
+        SELECT sum(month_rent_man_count) from stat_user_day_deposit where stat_cycle = 3
+        AND PERIOD_DIFF(DATE_FORMAT(NOW(),'%Y%m'), DATE_FORMAT(ctime,'%Y%m')) =1
+        GROUP BY ctime ORDER BY ctime desc LIMIT 0,1
+    </select>
+    <select id="getMonthBeforeLastCard" resultType="java.lang.Integer">
+        SELECT sum(user_activation_card_total) from stat_user_day_timepack_card where stat_cycle = 1
+        AND PERIOD_DIFF(DATE_FORMAT(NOW(),'%Y%m'), DATE_FORMAT(ctime,'%Y%m')) =1 and city in('深圳市','东莞市','佛山市','广州市','惠州市','福州市','泰州市','淮安市','厦门市')
+        GROUP BY ctime ORDER BY ctime desc LIMIT 0,1
+    </select>
+    <!---有效月租用户总数-->
+    <select id="getGeneralUserTimePackManCount" resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+         select IFNULL(city,#{city}) as city, COUNT(DISTINCT user_id) as num from time_package_order
+        where status=2 and fee>1 and valid_time <![CDATA[ > ]]> #{endTime}
+        and city = #{city} and province = #{province}
+    </select>
+    <select id="getStatUserDayDespositList" resultMap="StatUserDayDespositResultMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select * from stat_user_day_deposit
+        <include refid="listSql"></include>
+        order by id desc
+    </select>
+
+    <select id="getStatUserDayDespositListToCity" resultMap="StatUserDayDespositResultMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select * from stat_user_day_deposit
+        <include refid="listSql"></include>
+        order by id desc
+    </select>
+
+
+    <select id="getRentUser" resultType="com.gizwits.lease.stat.dto.RentUserCountDto">
+        SELECT city,
+        month_rent_man_count userCount,
+        month_rent_new_count newUserCount
+        FROM stat_user_day_deposit
+        WHERE ctime LIKE CONCAT('%',#{dateStr},'%')
+        AND stat_cycle = 1
+    </select>
+    <select id="getDayTimepackCardLossTotalByDay" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        SELECT IFNULL(city,#{city}) as city,IFNULL(SUM(day_timepack_card_refund_total),0) as num FROM stat_user_day_timepack_card
+        WHERE  DATE_SUB(CURDATE(), INTERVAL #{dayNum} DAY) <![CDATA[ <= ]]> ctime and city = #{city}
+    </select>
+
+    <!--今日过期且今日续费用户数-->
+    <select id="getDayTimepackCardExpireRenewOneTotal"
+            resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        SELECT IFNULL(city,#{city}) AS city, COUNT(*) AS num
+        FROM  time_package_order WHERE user_id in
+        (SELECT user_id FROM time_package_order WHERE STATUS = 2 AND valid_time <![CDATA[ = ]]> #{startTime} AND city = #{city} AND province = #{province})
+         and active_status=1 and fee>0 and Date(active_time)=Date(#{startTime});
+    </select>
+    <!--2日内过期且今日续费用户数-->
+    <select id="getDayTimepackCardExpireRenewTwoTotal"
+            resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        SELECT IFNULL(city,#{city}) AS city, COUNT(*) AS num
+        FROM  time_package_order WHERE user_id in
+        (SELECT user_id FROM time_package_order
+        WHERE STATUS = 2 AND valid_time <![CDATA[ = ]]> DATE_SUB(#{startTime}, INTERVAL 1 DAY)
+        AND city = #{city} AND province = #{province}) and active_status=1 and fee>0
+        and Date(active_time) BETWEEN Date(DATE_SUB(#{startTime}, INTERVAL 1 DAY)) and Date(#{startTime});
+    </select>
+    <!--3日内过期且今日续费用户数-->
+    <select id="getDayTimepackCardExpireRenewThreeTotal"
+            resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        SELECT IFNULL(city,#{city}) AS city, COUNT(*) AS num
+        FROM  time_package_order WHERE user_id in
+        (SELECT user_id FROM time_package_order
+        WHERE STATUS = 2 AND valid_time <![CDATA[ = ]]> DATE_SUB(#{startTime}, INTERVAL 2 DAY)
+        AND city = #{city} AND province = #{province}) and active_status=1 and fee>0
+        and Date(active_time) BETWEEN Date(DATE_SUB(#{startTime}, INTERVAL 2 DAY)) and Date(#{startTime});
+    </select>
+    <!--今日到期月卡总数，包含自费，优惠券，企业等等    valid_time=今天 and status=2 -->
+    <select id="getDayTimepackCardExpireTotal" resultMap="GeneralUserDepositMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and valid_time <![CDATA[ = ]]> #{startTime}
+          and city = #{city} and province = #{province}
+    </select>
+    <!--2日内到期月卡总数-->
+    <select id="getDayTimepackCardExpireTwoTotal"
+            resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and valid_time <![CDATA[ = ]]> DATE_SUB(#{startTime}, INTERVAL 1 DAY)
+          and city = #{city} and province = #{province}
+    </select>
+    <!--3日内到期月卡总数-->
+    <select id="getDayTimepackCardExpireThreeTotal"
+            resultType="com.gizwits.lease.stat.dto.StatUserDayDespositDto">
+        select IFNULL(city,#{city}) as city, COUNT(*) as num from time_package_order
+        where status=2 and valid_time <![CDATA[ = ]]> DATE_SUB(#{startTime}, INTERVAL 2 DAY)
+          and city = #{city} and province = #{province}
+    </select>
+
+
+    <sql id="listSql">
+        <where>
+            stat_cycle = 1
+            <if test="query.startTime != null">
+                and ctime <![CDATA[ >= ]]> #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                and ctime  <![CDATA[ <= ]]> #{query.endTime }
+            </if>
+            <if test="query.province != null and query.province != ''">
+                and province = #{query.province}
+            </if>
+            <if test="query.city != null and query.city != ''">
+                and city = #{query.city}
+            </if>
+        </where>
+    </sql>
+
+</mapper>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.coupon.dao.CouponDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.coupon.entity.Coupon">
+		<id column="coupon_id" property="couponId" />
+		<result column="type" property="type" />
+		<result column="city" property="city" />
+		<result column="province" property="province" />
+		<result column="ctime" property="ctime" />
+		<result column="start_time" property="startTime" />
+		<result column="end_time" property="endTime" />
+		<result column="status" property="status" />
+		<result column="utime" property="utime" />
+		<result column="unit" property="unit" />
+		<result column="num" property="num" />
+		<result column="name" property="name" />
+		<result column="coupon_number" property="couponNumber" />
+		<result column="grant_start_time" property="grantStartTime" />
+		<result column="grant_end_time" property="grantEndTime" />
+		<result column="remarks" property="remarks" />
+		<result column="people_limit_number" property="peopleLimitNumber" />
+		<result column="valid_day" property="validDay" />
+		<result column="grant_condition" property="grantCondition" />
+		<result column="free_flag" property="freeFlag" />
+		<result column="unit_price" property="unitPrice" />
+		<result column="one_day_cost" property="oneDayCost" />
+		<result column="total_cost" property="totalCost" />
+		<result column="refuse_reason" property="refuseReason" />
+		<result column="is_refund" property="isrefund" />
+		<result column="customized" property="customized" />
+		<result column="invitation_valid_day" property="invitationValidDay" />
+		<result column="invitation_rebate_day" property="invitationRebateDay" />
+		<result column="user_type" property="userType" />
+		<result column="product_type" property="productType" />
+		<result column="give_type" property="giveType" />
+		<result column="share_hash" property="shareHash" />
+	</resultMap>
+
+	<select id="getCouponByCityAndDate" resultMap="BaseResultMap">
+		select * FROM coupon where grant_condition = #{grantCondition}
+		and grant_start_time  <![CDATA[ <= ]]> NOW()
+		and grant_end_time  <![CDATA[ >= ]]> #{date}
+		and status in (0,2,4)
+		and customized = 1
+		and ((province = #{province} and city = #{city}) or (province is null and city is null ))
+	</select>
+
+</mapper>

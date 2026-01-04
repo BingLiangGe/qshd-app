@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.gizwits.lease.leasecar.dao.LeaseCarContractDao">
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <resultMap type="com.gizwits.lease.leasecar.entity.LeaseCarContract" id="leaseCarContractMap">
+        <result property="contractNo" column="contract_no"/>
+        <result property="userId" column="user_id"/>
+        <result property="shopId" column="shop_id"/>
+        <result property="siteId" column="site_id"/>
+        <result property="carId" column="car_id"/>
+        <result property="carNo" column="car_no"/>
+        <result property="carLicense" column="car_license"/>
+        <result property="contractFiles" column="contract_files"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="leaseNum" column="lease_num"/>
+        <result property="days" column="days"/>
+        <result property="overdueDays" column="overdue_days"/>
+        <result property="overdueAmount" column="overdue_amount"/>
+        <result property="ctime" column="ctime"/>
+        <result property="utime" column="utime"/>
+        <result property="status" column="status"/>
+        <result property="remarks" column="remarks"/>
+        <result property="isDeleted" column="is_deleted"/>
+    </resultMap>
+
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <sql id="querySql">
+        contract_no, user_id, shop_id, site_id, car_id, car_no, car_license, contract_files, start_date, end_date, lease_num, days, overdue_days, overdue_amount, ctime, utime, status, remarks, is_deleted
+    </sql>
+
+
+    <!-- 可根据自己的需求，是否要使用 -->
+    <sql id="querySqlByAlias">
+        contract_no as contractNo,
+        user_id as userId,
+        shop_id as shopId,
+        site_id as siteId,
+        car_id as carId,
+        car_no as carNo,
+        car_license as carLicense,
+        contract_files as contractFiles,
+        start_date as startDate,
+        end_date as endDate,
+        lease_num as leaseNum,
+        days as days,
+        overdue_days as overdueDays,
+        overdue_amount as overdueAmount,
+        ctime as ctime,
+        utime as utime,
+        status as status,
+        remarks as remarks,
+        is_deleted as isDeleted
+    </sql>
+
+
+
+</mapper>

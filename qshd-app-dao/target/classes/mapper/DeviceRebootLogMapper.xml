@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.rebootlog.dao.DeviceRebootLogDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.rebootlog.entity.DeviceRebootLog">
+        <id column="id" property="id"/>
+        <result column="ctime" property="ctime"/>
+        <result column="cabinet_sno" property="cabinetSno"/>
+        <result column="cabinet_mac" property="cabinetMac"/>
+        <result column="level" property="level"/>
+        <result column="type" property="type"/>
+        <result column="sys_user_id" property="sysUserId"/>
+        <result column="manage_name" property="manageName"/>
+        <result column="info" property="info"/>
+    </resultMap>
+
+</mapper>

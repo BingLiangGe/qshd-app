@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.refund.dao.RefundLossApplyDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.refund.entity.RefundLossApply">
+		<id column="id" property="id" />
+		<result column="refund_no" property="refundNo" />
+		<result column="bar_code" property="barCode" />
+		<result column="status" property="status" />
+		<result column="loss_record_id" property="lossRecordId" />
+		<result column="amount" property="amount" />
+		<result column="refundable_amount" property="refundableAmount" />
+		<result column="company_fee" property="companyFee" />
+		<result column="final_refund_fee" property="finalRefundFee" />
+		<result column="overdue_fee" property="overdueFee" />
+		<result column="overdue_day" property="overdueDay" />
+		<result column="card_day" property="cardDay" />
+		<result column="card_day_info" property="cardDayInfo" />
+		<result column="user_id" property="userId" />
+		<result column="user_mobile" property="userMobile" />
+		<result column="user_nickname" property="userNickname" />
+		<result column="user_real_name" property="userRealName" />
+		<result column="refund_reason" property="refundReason" />
+		<result column="audit_reason" property="auditReason" />
+		<result column="auditor_sys_id" property="auditorSysId" />
+		<result column="auditor_sys_name" property="auditorSysName" />
+		<result column="audit_time" property="auditTime" />
+		<result column="refunder_sys_id" property="refunderSysId" />
+		<result column="refunder_sys_name" property="refunderSysName" />
+		<result column="refund_time" property="refundTime" />
+		<result column="sys_user_id" property="sysUserId" />
+		<result column="sys_user_name" property="sysUserName" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="deposit_order_nos" property="depositOrderNos" />
+		<result column="deposit_company_order_nos" property="depositCompanyOrderNos" />
+		<result column="order_nos" property="orderNos" />
+		<result column="order_no" property="orderNo" />
+		<result column="company_id" property="companyId" />
+		<result column="company_name" property="companyName" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+	</resultMap>
+    <update id="updateAllIsdeleteToLossId">
+		update refund_loss_apply_img SET is_deleted=#{isDelete} WHERE loss_record_id=#{lossId}
+	</update>
+
+</mapper>

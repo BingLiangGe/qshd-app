@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.refund.dao.RefundFeedbackDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.refund.entity.RefundFeedback">
+		<id column="id" property="id" />
+		<result column="user_id" property="userId" />
+		<result column="ctime" property="ctime" />
+		<result column="reason_id" property="reasonId" />
+		<result column="reason_context" property="reasonContext" />
+		<result column="pay_time" property="payTime" />
+		<result column="charge_order_no" property="chargeOrderNo"/>
+	</resultMap>
+
+</mapper>

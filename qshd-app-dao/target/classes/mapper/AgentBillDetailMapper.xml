@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.flow.dao.AgentBillDetailDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.flow.entity.AgentBillDetail">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="city" property="city" />
+		<result column="province" property="province" />
+		<result column="type" property="type" />
+		<result column="income" property="income" />
+		<result column="net_income" property="netIncome" />
+		<result column="refund" property="refund" />
+		<result column="user_id" property="userId" />
+		<result column="user_name" property="userName" />
+		<result column="status" property="status" />
+		<result column="order_no" property="orderNo" />
+	</resultMap>
+
+	<select id="todaySumBillIncome" resultType="com.gizwits.lease.packages.dto.TimePackageDto">
+        SELECT SUM(income) fee,SUM(refund) refundFee,SUM(net_income) netIncome FROM agent_bill_detail WHERE type = 3 AND city = #{city} AND ctime LIKE concat(#{time},'%')
+	</select>
+
+	<select id="getMonthBillIncome" resultType="java.lang.Double">
+        SELECT net_income FROM agent_bill_detail WHERE type = 1 AND city = #{city} AND ctime LIKE concat(#{time},'%') ORDER BY ctime
+	</select>
+
+	<update id="updateAgentBill">
+        update agent_bill_detail set agent_id = #{agentId} where city = #{city} and ctime <![CDATA[ >= ]]> #{ctime}
+	</update>
+
+</mapper>

@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.order.dao.OrderBaseDao">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.order.entity.OrderBase">
+        <id column="order_no" property="orderNo"/>
+        <result column="order_type" property="orderType"/>
+        <result column="ctime" property="ctime"/>
+        <result column="utime" property="utime"/>
+        <result column="sno" property="sno"/>
+        <result column="mac" property="mac"/>
+        <result column="command" property="command"/>
+        <result column="service_mode_detail_id" property="serviceModeDetailId"/>
+        <result column="service_mode_id" property="serviceModeId"/>
+        <result column="service_mode_name" property="serviceModeName"/>
+        <result column="order_status" property="orderStatus"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="pay_type" property="payType"/>
+        <result column="amount" property="amount"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="trade_no" property="tradeNo"/>
+        <result column="transaction_id" property="transactionId"/>
+        <result column="sys_user_id" property="sysUserId"/>
+        <result column="promotion_money" property="promotionMoney"/>
+
+        <result column="early_end" property="earlyEnd"/>
+        <result column="early_end_time" property="earlyEndTime"/>
+
+        <result column="service_start_time" property="serviceStartTime"/>
+        <result column="service_end_time" property="serviceEndTime"/>
+
+        <result column="abnormal_reason" property="abnormalReason"/>
+        <result column="launch_area_id" property="launchAreaId"/>
+        <result column="launch_area_name" property="launchAreaName"/>
+
+        <result column="original_price" property="originalPrice"/>
+        <result column="card_id" property="cardId"/>
+        <result column="card_code" property="cardCode"/>
+        <result column="card_discount" property="cardDiscount"/>
+        <result column="renew_order_no" property="renewOrderNo"/>
+        <result column="agent_id" property="agentId"/>
+
+        <result column="bar_sn" property="batterySn"/>
+        <result column="rental_cabinet_index" property="rentalCabinetIndex"/>
+        <result column="rental_cabinet_mac" property="rentalCabinetMac"/>
+        <result column="rental_cabinet_name" property="rentalCabinetName"/>
+        <result column="rental_time" property="rentalTime"/>
+        <result column="return_cabinet_index" property="returnCabinetIndex"/>
+        <result column="return_cabinet_mac" property="returnCabinetMac"/>
+        <result column="return_cabinet_name" property="returnCabinetName"/>
+        <result column="return_time" property="returnTime"/>
+        <result column="remark" property="remark"/>
+        <result column="bar_sn_return" property="barSnReturn"/>
+        <result column="short_status" property="shortStatus"/>
+
+    </resultMap>
+    
+    <!-- 通用查询映射结果 -->
+    <resultMap id="OrderBatteryResultMap" type="com.gizwits.lease.order.entity.OrderBatteryBase">
+        <result column="order_no" property="orderNo"/>
+        <result column="battery_sno" property="batterySno"/>
+        <result column="battery_bar_code" property="batteryBarCode"/>
+    </resultMap>
+
+    <select id="listReadyForShareBenefitOrder" resultMap="BaseResultMap" >
+        select o.*
+        from order_base o, order_status_flow os
+        where os.now_status=5 and o.order_status=5 and o.sno=#{sno} and o.order_no=os.order_no
+            <if test="lastExecuteTime != null">
+                and os.ctime <![CDATA[ >= ]]> #{lastExecuteTime}
+            </if>
+        group by o.order_no
+    </select>
+
+    <select id="findForStatOrder" resultType="map">
+        SELECT COUNT(o.`order_no`) as oCount,IFNULL(SUM(IF(o.`pay_time` is not null, o.`amount`, 0)),0) as oAmount
+        FROM order_base o,device d
+        WHERE o.`sno` = #{sno}
+        AND o.`sno` = d.`sno`
+        <if test="null !=status and status.size>0">
+            AND o.`order_status` IN
+            <foreach item="item" index="index" collection="status" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        and date_format(o.`ctime`,'%Y-%m-%d') = DATE_FORMAT(#{date},'%Y-%m-%d')
+    </select>
+
+    <select id="findByTradeNo" resultMap="BaseResultMap" parameterType="java.lang.String">
+		SELECT * FROM `order_base` where trade_no=#{VALUE,jdbcType=VARCHAR}
+	</select>
+
+    <select id="findByUserIdAndStatus" resultMap="BaseResultMap">
+		SELECT * FROM `order_base` where user_id=#{userId} and order_status=#{orderStatus}
+	</select>
+
+    <select id="findByUserIdAndStatusToErr" resultMap="BaseResultMap">
+		SELECT * FROM `order_base` where user_id=#{userId} and order_status in
+        <foreach item="item" index="index" collection="orderStatus" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+		order by utime desc limit 1
+	</select>
+
+    <select id="findByDeviceIdAndStatus" resultMap="BaseResultMap">
+		SELECT * FROM `order_base` WHERE sno=#{deviceId} AND order_status=#{orderStatus} order by utime desc limit 1
+	</select>
+
+    <select id="getOrderCount" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT o.`order_no`) FROM device d,order_base o
+        WHERE d.`sno` = o.`sno`
+        <if test="productId !=null">
+            AND d.`product_id` =#{productId}
+        </if>
+        <choose>
+            <when test="fromDate != null and toDate != null">
+                AND DATE_FORMAT(o.`ctime`,'%Y-%m-%d') BETWEEN DATE_FORMAT(#{fromDate},'%Y-%m-%d') AND
+                DATE_FORMAT(#{toDate},'%Y-%m-%d')
+            </when>
+            <when test="fromDate == null and toDate != null">
+                and date(o.ctime) <![CDATA[<=]]> date(#{toDate})
+            </when>
+            <when test="fromDate != null and toDate == null">
+                and date(o.ctime) <![CDATA[>=]]> date(#{fromDate})
+            </when>
+        </choose>
+        <if test="null !=status and status.size>0">
+            AND o.`order_status` IN
+            <foreach item="item" index="index" collection="status" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        AND d.`owner_id` = #{sysUserId}
+    </select>
+
+
+    <resultMap id="listDto" type="com.gizwits.lease.order.dto.OrderBaseListDto">
+        <id column="order_no" property="orderNo"/>
+        <result column="user_name" property="userName"/>
+        <result column="sno" property="sno"/>
+        <result column="order_type" property="orderType"/>
+        <result column="mac" property="deviceMac"/>
+        <result column="launch_area_name" property="deviceLaunchArea"/>
+        <result column="device_name" property="deviceName"/>
+        <result column="amount" property="pay"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="pay_type" property="payType"/>
+        <result column="service_mode_id" property="service_mode_id"/>
+        <result column="service_mode_name" property="serviceMode"/>
+        <result column="order_status" property="status"/>
+        <result column="ctime" property="ctime"/>
+        <result column="card_discount" property="cardDiscount"/>
+        <result column="abnormal_reason" property="abnormalReason"/>
+        <result column="agent_id" property="agentId"/>
+        <result column="mobile" property="mobile"/>
+        <result column="bar_sn" property="barSn"/>
+        <result column="rental_time" property="rentalTime"/>
+        <result column="remark" property="remark"/>
+        <result column="rental_cabinet_mac" property="rentalCabinetMac"/>
+        <result column="rental_cabinet_name" property="rentalCabinetName"/>
+        <result column="rental_duration2" property="rentalDuration"/>
+        <result column="return_time" property="returnTime"/>
+        <result column="return_cabinet_mac" property="rentalCabinetMac"/>
+        <result column="return_cabinet_name" property="returnCabinetName"/>
+    </resultMap>
+
+    <select id="listPage" resultMap="listDto" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select
+        b.order_no ,
+        b.order_type,
+        b.ctime,
+        b.service_mode_name ,
+        b.order_status ,b.pay_time ,b.pay_type ,
+        b.amount ,b.sno, b.mac,
+        b.user_name ,ifnull(b.launch_area_name,d.launch_area_name) as launch_area_name, b.service_mode_id,
+        b.abnormal_reason, u.mobile,
+        d.name as device_name,
+        b.bar_sn,
+        b.rental_cabinet_mac,
+        b.rental_cabinet_name,
+        b.rental_time,
+        b.remark,
+        u.id as userId,
+        ROUND(IFNULL(b.rental_duration,(UNIX_TIMESTAMP(NOW())-UNIX_TIMESTAMP(b.ctime))/60),2) as rental_duration2,
+        b.return_time,b.return_cabinet_mac,b.return_cabinet_name
+        from order_base b LEFT JOIN device d on b.mac = d.mac AND d.is_deleted = 0
+        LEFT JOIN device_launch_area dla ON d.launch_area_id = dla.id
+        LEFT JOIN user u on b.user_id = u.id
+        <include refid="query"></include>
+        order by b.ctime DESC
+        <include refid="limit_data"></include>
+    </select>
+
+    <select id="appListPage" resultMap="listDto" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select
+        b.order_no ,
+        b.service_mode_name ,
+        b.order_status ,b.pay_time,b.pay_type ,b.ctime,
+        b.amount, b.card_discount, b.sno, b.mac,
+        b.user_name ,ifnull(b.launch_area_name,d.launch_area_name) as launch_area_name, b.service_mode_id
+        from order_base b join device d on b.mac = d.mac and b.sno = d.sno
+        <include refid="appListQuery"></include>
+
+        order by b.ctime DESC
+        <include refid="limit_data"></include>
+    </select>
+
+    <select id="findTotalSize" resultType="java.lang.Integer" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select count(distinct(order_no)) as cnt from
+        (select
+        b.order_no ,
+        ROUND(IFNULL(b.rental_duration,(UNIX_TIMESTAMP(NOW())-UNIX_TIMESTAMP(b.ctime))/60),2) as rental_duration2
+        from order_base b LEFT JOIN device d on b.mac = d.mac AND d.is_deleted = 0
+        LEFT JOIN device_launch_area dla ON d.launch_area_id = dla.id
+        LEFT JOIN user u on b.user_id = u.id
+        <include refid="query"></include>
+        ) as t
+    </select>
+
+    <select id="findAppListTotalSize" resultType="java.lang.Integer"
+            parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select count(1) as cnt from order_base b join device d on b.mac = d.mac
+        <include refid="appListQuery"></include>
+    </select>
+
+    <sql id="query">
+        <where>
+
+            <if test="orderType != null and orderType!=''">
+                and b.order_type = #{orderType}
+            </if>
+            <if test="agentId != null and agentId!=''" >
+                and d.agent_id = #{agentId}
+            </if>
+            <if test="deviceLaunchArea != null and deviceLaunchArea != ''">
+                and (b.launch_area_name like concat('%',#{deviceLaunchArea},'%')
+                or (b.launch_area_name is null and d.launch_area_name like concat('%',#{deviceLaunchArea},'%')))
+            </if>
+            <if test="deviceMac != null and deviceMac != ''">
+                and b.mac like concat('%',#{deviceMac},'%')
+            </if>
+            <if test="barSn != null and barSn != ''">
+                and b.bar_sn like concat('%',#{barSn},'%')
+            </if>
+            <if test="leaseLocation != null and leaseLocation != ''">
+                and d.name like concat('%',#{leaseLocation},'%')
+            </if>
+            <if test="snos != null and snos.size() > 0">
+                and b.sno in
+                <foreach collection="snos" separator="," open="(" close=")" item="item">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="sno != null">
+                and b.sno = #{sno}
+            </if>
+            <if test="userName != null and userName != ''">
+                and b.user_name like concat('%',#{userName},'%')
+            </if>
+            <if test="mobile != null and mobile != ''">
+                and u.mobile like concat('%',#{mobile},'%')
+            </if>
+            <if test="userId != null and userId != ''">
+                and b.user_id =  #{userId}
+            </if>
+            <if test="orderNo != null and orderNo != ''">
+                and b.order_no like concat('%', #{orderNo},'%')
+            </if>
+            <if test="status != null and status != ''">
+                and b.order_status = #{status}
+            </if>
+            <if test="deviceLaunchAreaId != null and deviceLaunchAreaId != ''">
+                and (b.launch_area_id = #{deviceLaunchAreaId} or (b.launch_area_id is null and d.launch_area_id = #{deviceLaunchAreaId}))
+            </if>
+           <if test="operatorAccountId != null and operatorAccountId != ''">
+                and d.owner_id = #{operatorAccountId}
+            </if>
+            <if test="payCardNum != null and payCardNum != ''">
+                and b.pay_card_num = #{payCardNum}
+            </if>
+            <if test="payType != null and payType != ''">
+                and b.pay_type = #{payType}
+            </if>
+            <if test="beginTime != null ">
+                and b.ctime <![CDATA[ >= ]]> #{beginTime}
+            </if>
+            <if test="beginTime != null ">
+                and b.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+            <if test="sysUserIds != null and sysUserIds.size() > 0">
+                and b.sys_user_id IN
+                <foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="ids != null and ids.size() > 0">
+                and b.order_no IN
+                <foreach item="item" index="index" collection="ids" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="city != null  and city != ''">
+                and dla.city = #{city}
+            </if>
+            <if test="area != null  and area != ''">
+                and dla.area = #{area}
+            </if>
+            <if test="province != null  and province != ''">
+                and dla.province = #{province}
+            </if>
+            <if test="entalTimeMax != null  and entalTimeMax != ''">
+                HAVING rental_duration2 <![CDATA[ <= ]]> #{entalTimeMax}
+            </if>
+            <if test="rentalTimeMin != null  and rentalTimeMin != ''">
+                HAVING rental_duration2 <![CDATA[ >= ]]> #{rentalTimeMin}
+            </if>
+        </where>
+    </sql>
+
+    <sql id="appListQuery">
+        <where>
+            <if test="userId != null">
+                and b.user_id =  #{userId}
+            </if>
+            <if test="beginTime != null ">
+                and b.ctime <![CDATA[ >= ]]> #{beginTime}
+            </if>
+            <if test="beginTime != null  and endTime != null">
+                and b.ctime  <![CDATA[ <= ]]> #{endTime }
+            </if>
+            <if test="operatorAccountId != null and operatorAccountId != ''">
+                and d.owner_id = #{operatorAccountId}
+            </if>
+            <if test="sysUserIds != null and sysUserIds.size() > 0">
+                and b.sys_user_id IN
+                <foreach item="item" index="index" collection="sysUserIds" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="limit_data">
+		limit #{begin},#{pagesize}
+
+	</sql>
+
+    <select id="countNum" resultType="Integer" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select
+        count(*)
+        from order_base b join device d on b.mac = d.mac and b.sno = d.sno
+        <include refid="query"></include>
+    </select>
+
+    
+    <select id="countUsingOrderByUserIdAndProductId" resultType="java.lang.Integer">
+        select count(*)
+        from order_base o, device d
+        where o.sno=d.sno and d.product_id=#{productId} and o.order_status=4 AND o.user_id=#{userId}
+	</select>
+
+    <select id="appListCountNum" resultType="Integer" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select
+        count(*)
+        from order_base b join device d on b.mac = d.mac and b.sno = d.sno
+        <include refid="appListQuery"></include>
+    </select>
+
+    <select id="appListPaySum" resultType="java.lang.Double" parameterType="com.gizwits.lease.order.dto.OrderQueryDto">
+        select
+        SUM(b.amount)
+        from order_base b join device d on b.mac = d.mac and b.sno = d.sno
+        <include refid="appListQuery"></include>
+
+    </select>
+
+    <select id="earliestOrderTime" resultType="java.util.Date">
+        select min(ctime) from order_base
+    </select>
+
+    <select id="findUsingOrderByUserIdAndProductId" resultType="java.lang.Integer">
+        select o.*
+        from order_base o, device d
+        where o.sno=d.sno and d.product_id=#{productId} and o.order_status=4 AND o.user_id=#{userId}
+        order by ctime desc limit 1
+    </select>
+
+    <update id="addRefundMoney">
+        update order_base set amount=amount-#{refundMoney},refund=refund+#{refundMoney},refund_version=refund_version+1 where order_no=#{orderNo} and (amount - #{refundMoney} >= 0) and refund_version=#{refundVersion}
+    </update>
+
+    <update id="updateAmountByCardDiscount">
+        UPDATE order_base SET amount = amount - #{cardDiscount}, card_id = #{cardId}, card_code = #{cardCode}, card_discount = #{cardDiscount} WHERE order_no = #{orderNo} AND card_id IS NULL
+    </update>
+
+    <update id="updateByRemovingCardDiscount">
+        UPDATE order_base SET card_id = NULL, card_code = NULL,
+        amount = amount + card_discount, card_discount = NULL
+        WHERE order_no = #{orderNo} AND order_status = -1 AND card_id IS NOT NULL
+    </update>
+
+    <select id="selectDeviceLastOrder" resultMap="BaseResultMap">
+        SELECT o.* FROM order_base o
+        JOIN (SELECT sno, MAX(ctime) AS ctime FROM order_base
+              <where>
+                  <if test="orderStatusList != null and orderStatusList.size() > 0">
+                      order_status IN
+                      <foreach item="status" collection="orderStatusList" open="(" separator="," close=")">
+                          #{status}
+                      </foreach>
+                  </if>
+              </where>
+              GROUP BY sno) lo
+        ON o.sno = lo.sno AND o.ctime = lo.ctime
+        <where>
+            <if test="userId != null">
+                o.user_id = #{userId}
+            </if>
+            <if test="snoList != null and snoList.size() != 0">
+                AND o.sno IN
+                <foreach item="sno" collection="snoList" open="(" separator="," close=")">
+                    #{sno}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+    <select id="getUsingOrderByCity" resultMap="BaseResultMap">
+        select o.* from order_base o
+        left join device_launch_area d on o.launch_area_id = d.id
+        where o.user_id = #{userId} and o.order_status = 4
+        and d.province like concat(#{province}, '%') and d.city like concat(#{city}, '%') limit 1
+    </select>
+   <!--         left join device_launch_area d on o.launch_area_id = d.id-->
+    <select id="getDeviceBatteryList" resultMap="OrderBatteryResultMap">
+		SELECT
+		    c.order_no, c.battery_sno, c.battery_bar_code,
+		    b.order_status
+		FROM
+		    order_ext_cabinet c,
+		    order_base b
+		WHERE
+		    b.order_no = c.order_no
+		AND b.order_status = #{orderStatus} AND b.is_deleted = 0
+    </select>
+    <select id="getOrderDayCount" resultType="java.lang.Integer">
+        select count(*) from order_base
+        where order_status >1
+        and  ctime <![CDATA[ >= ]]> str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s')
+        and ctime <![CDATA[ <= ]]> DATE_ADD(DATE_ADD(str_to_date(DATE_FORMAT(NOW(),'%Y-%m-%d'),'%Y-%m-%d %H:%i:%s'),INTERVAL 1 DAY),INTERVAL -1 SECOND);
+    </select>
+    <select id="getOrderDayCountByCityAndMerchantId" resultType="java.lang.Integer">
+        SELECT
+	        count( * )
+        FROM
+	        order_base o
+	    LEFT JOIN device d ON o.mac = d.mac
+	    LEFT JOIN device_launch_area a ON d.launch_area_id = a.id
+        <if test="type != null and type == 1 and merchantId != null">
+            LEFT JOIN user_agent u ON o.user_id=u.user_id
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            LEFT JOIN user_operator u ON o.user_id=u.user_id
+        </if>
+        WHERE
+	        o.order_status > 1
+        <if test="city != null and city != ''">
+            and a.city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and u.agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and u.operator_id = #{merchantId}
+        </if>
+        <if test="date != null">
+            AND o.ctime <![CDATA[>]]> #{date} AND o.ctime <![CDATA[<]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        </if>
+    </select>
+    <select id="getValidOrderDayCountByCityAndMerchantId" resultType="java.lang.Integer">
+        SELECT
+        count( * )
+        FROM
+        order_base o
+        LEFT JOIN device d ON o.mac = d.mac
+        LEFT JOIN device_launch_area a ON d.launch_area_id = a.id
+        <if test="type != null and type == 1 and merchantId != null">
+            LEFT JOIN user_agent u ON o.user_id=u.user_id
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            LEFT JOIN user_operator u ON o.user_id=u.user_id
+        </if>
+        WHERE
+        o.order_status > 1 AND IF(o.rental_duration IS NULL,TIMESTAMPDIFF(MINUTE,o.ctime,NOW())<![CDATA[>=]]>10,o.rental_duration<![CDATA[>=]]>10)
+        <if test="city != null and city != ''">
+            and a.city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and u.agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and u.operator_id = #{merchantId}
+        </if>
+        <if test="date != null">
+            AND o.ctime <![CDATA[>]]> #{date} AND o.ctime <![CDATA[<]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        </if>
+    </select>
+    <select id="getInvalidOrderDayCountByCityAndMerchantId" resultType="java.lang.Integer">
+        SELECT
+        count( * )
+        FROM
+        order_base o
+        LEFT JOIN device d ON o.mac = d.mac
+        LEFT JOIN device_launch_area a ON d.launch_area_id = a.id
+        <if test="type != null and type == 1 and merchantId != null">
+            LEFT JOIN user_agent u ON o.user_id=u.user_id
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            LEFT JOIN user_operator u ON o.user_id=u.user_id
+        </if>
+        WHERE
+        o.order_status > 1 AND IF(o.rental_duration IS NULL,TIMESTAMPDIFF(MINUTE,o.ctime,NOW())<![CDATA[<]]>10,o.rental_duration<![CDATA[<]]>10)
+        <if test="city != null and city != ''">
+            and a.city = #{city}
+        </if>
+        <if test="type != null and type == 1 and merchantId != null">
+            and u.agent_id = #{merchantId}
+        </if>
+        <if test="type != null and type == 2 and merchantId != null">
+            and u.operator_id = #{merchantId}
+        </if>
+        <if test="date != null">
+            AND o.ctime <![CDATA[>]]> #{date} AND o.ctime <![CDATA[<]]> DATE_ADD(#{date},INTERVAL 1 DAY)
+        </if>
+    </select>
+    <select id="getOrderAllCount" resultType="java.lang.Integer">
+        select count(*) from order_base where order_status >1;
+    </select>
+
+    <select id="listYesterdayUsingOrder" resultType="com.gizwits.lease.order.entity.OrderBase">
+        SELECT c.battery_sno AS order_ext_battery_sno,
+            c.battery_bar_code AS order_ext_battery_bar_code,
+            c.rental_time AS order_ext_rental_time,
+            c.rental_cabinet_sno AS order_ext_rental_cabinet_sno,
+            c.return_time AS order_ext_return_time,
+            c.return_cabinet_sno AS order_ext_return_cabinet_sno,
+            o.order_no,
+            o.ctime,
+            o.utime,
+            o.sno,
+            o.mac,
+            (SELECT name FROM device WHERE sno=o.sno) as device_sno_name,
+	        (SELECT name FROM device WHERE mac=o.mac and is_deleted=0) as device_mac_name,
+            o.command,
+            o.service_mode_name,
+            o.user_id,
+            o.user_name,
+            o.agent_id,
+            o.rental_cabinet_index,
+            o.rental_cabinet_name,
+            o.rental_time,
+            o.return_time,
+            o.return_cabinet_index,
+            o.return_cabinet_name,
+            o.return_cabinet_mac,
+            o.bar_sn,
+            o.bar_sn_return,
+            o.remark,
+            o.launch_area_id,
+            o.order_status,
+            cu.company_id,
+            cu.company_name,
+            cu.fee,
+            cu.join_time
+        FROM
+            order_base o
+            LEFT JOIN order_ext_cabinet c ON o.order_no = c.order_no
+        WHERE o.time <![CDATA[ < ]]> DATE_SUB(NOW(),INTERVAL #{Day} DAY) AND o.order_status = 4 ORDER BY o.ctime ASC
+    </select>
+
+
+    <resultMap id="batteryOccupancy" type="com.gizwits.lease.order.entity.dto.OrderBaseOccupyDto">
+        <result column="bar_sn" property="batterySn"/>
+        <result column="service_mode_name" property="serviceModeName"/>
+        <result column="mobile" property="mobile"/>
+        <result column="utime" property="utime"/>
+        <result column="nickname" property="nickname"/>
+        <result column="online_status" property="onlineStatus"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="giz_did" property="gizDid"/>
+        <result column="ctime" property="ctime"/>
+        <result column="user_id" property="userId"/>
+        <result column="short_status" property="shortStatus"/>
+        <result column="mac" property="mac"/>
+        <result column="battery_bar_code" property="barCode"/>
+        <result column="order_no" property="orderNo"/>
+    </resultMap>
+
+    <select id="batteryOccupancyList" resultMap="batteryOccupancy" >
+        SELECT ob.order_no,ob.bar_sn,ob.service_mode_name,u.mobile,ob.utime,u.nickname,db.online_status,ob.order_no,db.giz_did,
+        ob.ctime,ob.user_id,ob.short_status,db.mac,c.battery_bar_code
+        FROM order_base ob join user u on ob.user_id = u.id
+        LEFT join dms_battery db on db.bar_code = ob.bar_sn
+        LEFT join order_ext_cabinet c on ob.order_no = c.order_no
+        WHERE ob.order_status = 4 and ob.ctime<![CDATA[ <=]]> #{endDayOfYesterDay}
+        ORDER BY ob.ctime DESC
+--         and ob.short_status in (0,1)
+    </select>
+
+    <select id="getDoorOrderList" resultType="com.gizwits.lease.order.dto.DoorOrderListDto">
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND LOCATE ('上报' , ol.order_type) > 0
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员丢失订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus  FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员结束订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus  FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员恢复订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus  FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = 'PIN码借出电池'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus  FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = 'PIN码归还电池'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no orderNo,ol.order_type orderType,ol.ctime,ol.cabinet_mac cabinetMac,ol.cabinet_door cabinetDoor,ol.bar_code barSn,ol.type,ol.err_code errCode,ol.message,ol.cursn,ob.user_id userId,
+        ob.user_name nickname,ob.order_status orderStatus  FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '系统自动结束'
+        <include refid="doorOrderSql"></include>
+        ORDER BY ctime DESC
+        LIMIT #{begin}, #{size}
+    </select>
+
+    <sql id="doorOrderSql">
+        <if test="orderNo != null  and orderNo != ''">
+            AND LOCATE (#{orderNo} , ob.order_no) > 0
+        </if>
+        <if test="userId != null and userId != ''">
+            AND user_id =  #{userId}
+        </if>
+        <if test="barSn != null  and barSn != ''">
+            AND LOCATE (#{barSn} , ol.bar_code) > 0
+        </if>
+        <if test="beginTime != null">
+            AND ol.ctime <![CDATA[ >= ]]> #{beginTime}
+        </if>
+        <if test="endTime != null">
+            AND ol.ctime  <![CDATA[ <= ]]> #{endTime }
+        </if>
+        <if test="status != null">
+            AND ob.order_status = #{status}
+        </if>
+    </sql>
+
+    <select id="findDoorOrderList" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM (
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND LOCATE ('上报' , ol.order_type) > 0
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员丢失订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员结束订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '管理员恢复订单'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = 'PIN码借出电池'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = 'PIN码归还电池'
+        <include refid="doorOrderSql"></include>
+        UNION
+        SELECT ob.order_no FROM order_base_command_log ol JOIN order_base ob ON ol.order_no = ob.order_no
+        AND ol.cabinet_mac = #{mac} AND ol.cabinet_door = #{door} AND ol.order_type = '系统自动结束'
+        <include refid="doorOrderSql"></include>
+        ) t
+    </select>
+
+    <select id="getOrderByCityCount" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM
+        order_base b JOIN device d on b.mac = d.mac AND d.agent_id =#{agentId}
+         AND b.ctime LIKE concat(#{time}, '%') AND b.ctime >#{ctime}
+    </select>
+
+    <select id="getPeopleCount" resultType="java.lang.Integer">
+        SELECT COUNT(distinct b.user_id) FROM
+        order_base b JOIN device d on b.mac = d.mac AND d.agent_id =#{agentId} AND b.ctime >#{ctime}
+    </select>
+
+    <select id="getFirstUserOrderDeviceMac" resultMap="BaseResultMap">
+        SELECT rental_cabinet_mac,ctime FROM
+        order_base b WHERE user_id = #{userId} ORDER BY ctime limit 1
+    </select>
+
+    <select id="getCityUseOrder" resultType="java.lang.Integer">
+        select count(*) from device d join order_base ob on d.mac = ob.rental_cabinet_mac and d.type = 1 and d.city = #{city} and ob.order_status = 4 and ob.user_id = #{userId}
+    </select>
+
+</mapper>
+

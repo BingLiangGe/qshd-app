@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.dms.dao.DmsReturnMapper">
+    <resultMap id="BaseResultMap" type="com.gizwits.lease.dms.device.entity.DmsReturn">
+        <id column="id" property="id" />
+        <result column="ctime" property="ctime"/>
+        <result column="user_id" property="userId"/>
+        <result column="user_name" property="userName"/>
+        <result column="status" property="status"/>
+        <result column="remarks" property="remarks"/>
+        <result column="batch" property="batch"/>
+        <result column="number" property="number"/>
+        <result column="depot_id" property="depotId"/>
+        <result column="type" property="type"/>
+        <result column="supplier_name" property="supplierName"/>
+        <result column="supplier_id" property="supplierId"/>
+
+    </resultMap>
+
+
+
+</mapper>

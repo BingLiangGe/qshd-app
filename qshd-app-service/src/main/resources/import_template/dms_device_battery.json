@@ -1,0 +1,3 @@
+[
+  {"cn":"电池条码", "en":"barCode", "required": true, "maxLength": 30}
+]

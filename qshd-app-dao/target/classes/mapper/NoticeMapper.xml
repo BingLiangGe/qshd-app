@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.notice.dao.NoticeDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.notice.entity.Notice">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="utime" property="utime" />
+		<result column="release_time" property="releaseTime" />
+	<!--	<result column="city" property="city" />
+		<result column="province" property="province" />-->
+		<result column="stat" property="stat"/>
+		<result column="title" property="title"/>
+		<result column="notice_detail" property="noticeDetail"/>
+		<result column="sys_user_id" property="sysUserId"/>
+		<result column="username" property="username"/>
+	</resultMap>
+
+	<select id="getNotice" resultType="com.gizwits.lease.notice.dto.NoticeDto" >
+		SELECT
+		id,
+		title,
+		notice_detail noticeDetail,
+		release_time releaseTime
+		FROM
+		notice
+		WHERE
+		release_time <![CDATA[ <= ]]> NOW()
+		AND end_time <![CDATA[ >= ]]> NOW()
+		AND stat NOT IN (2,4,5)
+		UNION ALL
+		SELECT
+		id,
+		title,
+		notice_detail noticeDetail,
+		release_time releaseTime
+		FROM
+		notice
+		WHERE
+		end_time <![CDATA[ <= ]]> NOW()
+		AND expired_type = 0
+		OR stat = 5
+		AND expired_type = 0
+		ORDER BY releaseTime DESC
+		LIMIT #{start},#{size}
+	</select>
+
+	<select id="pageList" resultType="com.gizwits.lease.notice.dto.NoticePageDto" >
+		SELECT
+		id,
+		ctime,
+		release_time releaseTime,
+		stat,
+		username,
+		end_time endTime,
+		title,
+		notice_detail noticeDetail,
+		display_type displayType,
+		expired_type expiredType
+		FROM
+		notice
+		<where>
+		1=1
+		<if test="id != null and id != ''">
+			AND id = #{id}
+		</if>
+		<if test="username != null and username != ''">
+			AND username like concat('%',#{username}, '%')
+		</if>
+		<if test="title != null and title != ''">
+			AND title like concat('%',#{title}, '%')
+		</if>
+		<if test="stat != null and stat != ''">
+			AND stat = #{stat}
+		</if>
+		<if test="beginTime != null">
+			AND release_time <![CDATA[ >= ]]> #{beginTime}
+		</if>
+		<if test="endTime != null">
+			AND release_time <![CDATA[ <= ]]> #{endTime}
+		</if>
+	</where>
+		ORDER BY ctime DESC
+	</select>
+
+	<select id="getNoticeDto" resultType="com.gizwits.lease.notice.dto.NoticeDto" >
+		SELECT
+		id,
+		title,
+		notice_detail noticeDetail,
+		release_time releaseTime
+		FROM
+		notice
+		WHERE
+		release_time  <![CDATA[ <= ]]> NOW()
+		AND end_time  <![CDATA[ >= ]]> NOW()
+		AND stat = 1
+		AND display_type = #{displayType}
+		ORDER BY release_time DESC
+		LIMIT 1
+	</select>
+
+	<select id="countNotice" resultType="java.lang.Integer" >
+		SELECT count(*) from
+		(
+		SELECT
+		title,
+		notice_detail noticeDetail,
+		release_time releaseTime
+		FROM
+		notice
+		WHERE
+		release_time <![CDATA[ <= ]]> NOW()
+		AND end_time <![CDATA[ >= ]]> NOW()
+		AND stat NOT IN (2,4,5)
+		UNION ALL
+		SELECT
+		title,
+		notice_detail noticeDetail,
+		release_time releaseTime
+		FROM
+		notice
+		WHERE
+		end_time <![CDATA[ <= ]]> NOW()
+		AND expired_type = 0
+		OR stat = 5
+		AND expired_type = 0
+		ORDER BY releaseTime DESC
+		) a
+	</select>
+
+</mapper>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.questionrecord.dao.QuestionRecordDao">
+
+    <!--根据用户ID获取用户信息-->
+    <select id="getUdeskCustomInfoByUserId" parameterType="java.lang.Integer" resultType="com.gizwits.lease.questionrecord.entity.dto.UdeskCustomerInfoDto">
+      select
+            u.id as userId,
+            u.username as userName,
+            u.mobile as mobile,
+            u.city as city,
+            ob.user_id as userId,
+            uw.deposit_type as depositType,
+            ob.order_no as orderNo,
+            ob.order_status as orderStatus,
+            ob.return_cabinet_name as returnCabinetName,
+            ob.rental_cabinet_name  as rentalCabinetName,
+            ob.rental_cabinet_index as rentalCabinetIndex,
+            ob.return_cabinet_index as returnCabinetIndex,
+            ob.ctime as orderTime,
+            ob.return_time as returnTime
+   from  order_base ob,user u ,user_wallet uw  where ob.user_id = u.id and uw.user_id = u.id and u.id = #{userId}
+          and ob.order_status != 0
+          order by  ob.ctime  DESC LIMIT 1
+    </select>
+
+</mapper>

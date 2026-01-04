@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.company.dao.CompanyUserDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.company.entity.CompanyUser">
+		<id column="id" property="id" />
+		<result column="company_id" property="companyId" />
+		<result column="company_name" property="companyName" />
+		<result column="user_id" property="userId" />
+		<result column="nickname" property="nickname" />
+		<result column="fee" property="fee" />
+		<result column="join_time" property="joinTime" />
+		<result column="time_package_valid_time" property="timePackageValidTime" />
+		<result column="ctime" property="ctime" />
+		<result column="is_deleted" property="isDeleted" />
+		<result column="remark" property="remark" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+	</resultMap>
+
+	<select id="getCompanyUserByID" resultMap="BaseResultMap">
+		select * from company_user where is_deleted = 0 and fee>0 and user_id = #{userId}
+	</select>
+
+	<select id="getCompanyUserNum" resultType="Integer" >
+		select count(*)
+		from company_user
+		where is_deleted = 0 and company_id = #{companyId}
+	</select>
+    <select id="getCompanyUserDepositNum" resultType="Integer">
+		select count(*)
+		from company_user
+		where is_deleted = 0 and fee>0 and company_id = #{companyId}
+	</select>
+
+	<resultMap id="deposit" type="com.gizwits.lease.company.dto.CompanyUserDepositListDto">
+		<id column="user_id" property="userID" />
+		<result column="fee" property="money" />
+		<result column="join_time" property="jointime" />
+		<result column="pay_type" property="payType" />
+		<result column="mobile" property="mobile"/>
+		<result column="nickname" property="nickName"/>
+		<result column="remark" property="remark"/>
+		<result column="company_id" property="companyId"/>
+		<result column="company_name" property="companyName"/>
+		<result column="wallet_name" property="walletName"/>
+		<result column="wallet_type" property="walletType"/>
+		<result column="user_wallet_money" property="userWalletMoney"/>
+		<result column="gender" property="gender"/>
+		<result column="charge_order_no" property="chargeOrderNo"/>
+		<result column="openid" property="openId"/>
+		<result column="avatar" property="avatar"/>
+	</resultMap>
+
+	<select id="countNum" resultType="Integer" parameterType="com.gizwits.lease.company.dto.CompanyUserDepositQueryDto">
+		select count(*) as total
+		from (select count(*) from company_user c
+		LEFT JOIN `user` u on u.id = c.user_id
+		LEFT JOIN `user_wallet` w on c.user_id = w.user_id and w.wallet_type=#{walletType}
+		LEFT JOIN `company_wallet_charge_order` o ON o.user_id=c.user_id and o.status=5
+		<include refid="query"></include>
+		GROUP BY c.user_id) t
+	</select>
+
+	<select id="companyUserListDeposit" resultMap="deposit" parameterType="com.gizwits.lease.company.dto.CompanyUserDepositQueryDto">
+		select  u.nickname ,u.mobile,u.gender,u.openid,u.avatar,
+		c.join_time,c.fee,c.province,c.city,c.remark,c.user_id,c.company_id,c.company_name,
+		w.wallet_name,
+		w.wallet_type,
+		w.money as user_wallet_money,
+		o.charge_order_no,
+		ob.order_status useOrderType
+		from company_user c
+		LEFT JOIN `user` u on u.id = c.user_id
+		LEFT JOIN user_wallet w on c.user_id=w.user_id and w.wallet_type=2 and w.city=c.city
+		LEFT JOIN company_wallet_charge_order o ON o.user_id=c.user_id and o.status=5
+		LEFT JOIN order_base ob ON ob.user_id = c.user_id AND ob.order_status = 4
+		<include refid="query"></include>
+		GROUP BY c.user_id
+		order by c.join_time desc
+		limit #{start},#{pagesize}
+	</select>
+
+	<sql id="query">
+		<where>
+			c.is_deleted = 0
+
+			<if test="mobile != null and mobile != '' ">
+				and u.mobile like concat('%',#{mobile},'%')
+			</if>
+			<if test="nickname != null and nickname != '' ">
+				and u.nickname like concat('%',#{nickname},'%')
+			</if>
+			<if test="begin != null">
+				and c.join_time <![CDATA[ >= ]]> #{begin}
+			</if>
+			<if test="end != null">
+				and c.join_time  <![CDATA[ <= ]]> #{end }
+			</if>
+            <if test="userId != null and userId != '' ">
+                and c.user_id = #{userId}
+            </if>
+			<if test="companyId != null">
+				and c.company_id = #{companyId}
+			</if>
+			<if test="status != null">
+				<if test="status == 0"><!--无押金-->
+                    and w.money = 0 and c.fee = 0
+				</if>
+				<if test="status == 1"><!--押金自费-->
+					and w.money >0
+				</if>
+				<if test="status == 2"><!--押金代缴-->
+					and c.fee >0
+				</if>
+			</if>
+			<if test="remark != null">
+				and c.remark like  concat('%',#{remark},'%')
+			</if>
+		</where>
+	</sql>
+
+	<select id="getUserIdByCompanyId" resultType="java.lang.Integer">
+		SELECT user_id FROM company_user WHERE company_id = #{companyId} AND is_deleted = 0
+	</select>
+
+	<select id="getCompanyUserNumByCityAndPlatform" resultType="Integer" >
+		SELECT COUNT(*) FROM company_user cu LEFT JOIN company u ON cu.company_id = u.id WHERE cu.is_deleted = 0
+		AND u.company_platform = #{platform}
+		<if test="city != null and city != '' ">
+			AND u.city = #{city}
+		</if>
+	</select>
+
+
+</mapper>

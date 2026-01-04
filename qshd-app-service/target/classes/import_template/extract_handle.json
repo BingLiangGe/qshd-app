@@ -1,0 +1,4 @@
+[
+  {"cn":"提现id", "en":"id", "required": true, "maxLength": 11},
+  {"cn":"站长id", "en":"stationId", "required": true, "maxLength": 15}
+]

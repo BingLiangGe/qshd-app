@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.packages.dao.TimePackageStatisticDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.packages.entity.TimePackageStatistic">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="use_one" property="useOne" />
+		<result column="use_two" property="useTwo" />
+		<result column="use_three" property="useThree"/>
+		<result column="use_six" property="useSix" />
+		<result column="use_year" property="useYear" />
+		<result column="use_long" property="useLong" />
+		<result column="use_one_percentage" property="useOnePercentage" />
+		<result column="use_two_percentage" property="useTwoPercentage" />
+		<result column="use_three_percentage" property="useThreePercentage" />
+		<result column="use_six_percentage" property="useSixPercentage"/>
+		<result column="use_year_percentage" property="useYearPercentage" />
+		<result column="use_long_percentage" property="useYearPercentage" />
+		<result column="interval_zero" property="intervalZero" />
+		<result column="interval_one" property="intervalOne" />
+		<result column="interval_three" property="intervalThree"/>
+		<result column="interval_five" property="intervalFive" />
+		<result column="interval_ten" property="intervalTen" />
+	</resultMap>
+
+	<select id="getNewTimePackageStatistic" resultMap="BaseResultMap">
+		SELECT * FROM time_package_statistic ORDER BY ctime DESC LIMIT 1
+	</select>
+
+</mapper>

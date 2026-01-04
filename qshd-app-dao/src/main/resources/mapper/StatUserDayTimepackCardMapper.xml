@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.gizwits.lease.stat.dao.StatUserDayTimepackCardDao">
+
+	<!-- 通用查询映射结果 -->
+	<resultMap id="BaseResultMap" type="com.gizwits.lease.stat.entity.StatUserDayTimepackCard">
+		<id column="id" property="id" />
+		<result column="ctime" property="ctime" />
+		<result column="province" property="province" />
+		<result column="city" property="city" />
+		<result column="user_activation_card_total" property="userActivationCardTotal" />
+		<result column="user_activation_card_pay_total" property="userActivationCardPayTotal" />
+		<result column="user_active_card_used_total" property="userActiveCardUsedTotal" />
+		<result column="user_active_card_used_pay_total" property="userActiveCardUsedPayTotal" />
+		<result column="day_timepack_card_purchase_total" property="dayTimepackCardPurchaseTotal" />
+		<result column="day_timepack_card_purchase_pay_total" property="dayTimepackCardPurchasePayTotal" />
+		<result column="day_timepack_card_refund_total" property="dayTimepackCardRefundTotal" />
+		<result column="day_timepack_card_loss_total" property="dayTimepackCardLossTotal" />
+		<result column="day_timepack_card_expire_total" property="dayTimepackCardExpireTotal" />
+		<result column="day_timepack_card_expire_two_total" property="dayTimepackCardExpireTwoTotal" />
+		<result column="day_timepack_card_expire_three_total" property="dayTimepackCardExpireThreeTotal" />
+		<result column="stat_cycle" property="statCycle" />
+		<result column="ten_timepack_card_refund_total" property="tenTimepackCardRefundTotal" />
+		<result column="thirty_timepack_card_refund_total" property="thirtyTimepackCardRefundTotal" />
+		<result column="sixty_timepack_card_refund_total" property="sixtyTimepackCardRefundTotal" />
+		<result column="ninety_timepack_card_refund_total" property="ninetyTimepackCardRefundTotal" />
+		<result column="half_timepack_card_refund_total" property="halfTimepackCardRefundTotal" />
+		<result column="day_timepack_card_purchase_additions_total" property="dayTimepackCardPurchaseAdditionsTotal" />
+		<result column="day_timepack_card_expire_renew_one_total" property="dayTimepackCardExpireRenewOneTotal" />
+		<result column="day_timepack_card_expire_renew_two_total" property="dayTimepackCardExpireRenewTwoTotal" />
+		<result column="day_timepack_card_expire_renew_three_total" property="dayTimepackCardExpireRenewThreeTotal" />
+		<result column="day_number_of_registered_user" property="dayNumberOfRegisteredUser" />
+		<result column="day_number_of_first_pay_user" property="dayNumberOfFirstPayUser" />
+		<result column="day_number_of_first_free_user" property="dayNumberOfFirstFreeUser" />
+	</resultMap>
+
+    <resultMap id="StatUserDayTimepackCardResultMap" type="com.gizwits.lease.stat.dto.StatUserDayTimepackCardListDto">
+        <result column="ctime" property="ctime"/>
+        <result column="user_activation_card_total" property="userActivationCardTotal"/>
+        <result column="user_activation_card_pay_total" property="userActivationCardPayTotal"/>
+        <result column="user_active_card_used_total" property="userActiveCardUsedTotal"/>
+        <result column="user_active_card_used_pay_total" property="userActiveCardUsedPayTotal"/>
+        <result column="day_timepack_card_purchase_total" property="dayTimepackCardPurchaseTotal"/>
+        <result column="day_timepack_card_purchase_pay_total" property="dayTimepackCardPurchasePayTotal"/>
+        <result column="day_timepack_card_refund_total" property="dayTimepackCardRefundTotal"/>
+        <result column="day_timepack_card_loss_total" property="dayTimepackCardLossTotal"/>
+        <result column="day_timepack_card_expire_total" property="dayTimepackCardExpireTotal"/>
+        <result column="day_timepack_card_expire_two_total" property="dayTimepackCardExpireTwoTotal"/>
+        <result column="day_timepack_card_expire_three_total" property="dayTimepackCardExpireThreeTotal"/>
+        <result column="day_timepack_card_expire_renew_one_total" property="dayTimepackCardExpireRenewOneTotal"/>
+        <result column="day_timepack_card_expire_renew_two_total" property="dayTimepackCardExpireRenewTwoTotal"/>
+        <result column="day_timepack_card_expire_renew_three_total" property="dayTimepackCardExpireRenewThreeTotal"/>
+        <result column="province" property="province"/>
+        <result column="city" property="city"/>
+        <result column="stat_cycle" property="statCycle"/>
+    </resultMap>
+    <select id="getStatUserDayTimepackCardListToCity" resultMap="StatUserDayTimepackCardResultMap"
+            parameterType="com.gizwits.lease.stat.dto.StatUserDayDespositQueryDto">
+        select * from stat_user_day_timepack_card
+        <include refid="listSql"></include>
+        order by id desc
+    </select>
+    <sql id="listSql">
+        <where>
+            stat_cycle = 1
+            <if test="query.startTime != null">
+                and ctime <![CDATA[ >= ]]> #{query.startTime}
+            </if>
+            <if test="query.endTime != null">
+                and ctime  <![CDATA[ <= ]]> #{query.endTime }
+            </if>
+            <if test="query.province != null and query.province != ''">
+                and province = #{query.province}
+            </if>
+            <if test="query.city != null and query.city != ''">
+                and city = #{query.city}
+            </if>
+        </where>
+    </sql>
+</mapper>
